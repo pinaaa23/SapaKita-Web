@@ -30,53 +30,19 @@ import { generateRandomPassword } from '../../services/userService';
 
 /**
  * Generator rekomendasi email administrator Yayasan
- * Format: admin.[slug_wilayah]@sapakita.id
+ * Format: admin.[nama_yayasan]@sapakita.id
+ * Yayasan tidak terikat wilayah, jadi slug diambil dari nama yayasan (bukan provinsi).
+ * Parameter kedua dipertahankan agar pemanggil lama tetap kompatibel, tetapi tidak dipakai.
  */
-export const generateRecommendedEmail = (name, wilayah, code) => {
-  const text = `${wilayah || ''} ${name || ''} ${code || ''}`.toLowerCase();
-  let slug = '';
-  if (text.includes('jawa barat') || text.includes('jabar') || text.includes('bandung')) slug = 'jabar';
-  else if (text.includes('dki') || text.includes('jakarta')) slug = 'dki';
-  else if (text.includes('jawa tengah') || text.includes('jateng') || text.includes('semarang')) slug = 'jateng';
-  else if (text.includes('yogyakarta') || text.includes('diy') || text.includes('jogja')) slug = 'diy';
-  else if (text.includes('jawa timur') || text.includes('jatim') || text.includes('surabaya')) slug = 'jatim';
-  else if (text.includes('banten') || text.includes('serang')) slug = 'banten';
-  else if (text.includes('bali') || text.includes('denpasar')) slug = 'bali';
-  else if (text.includes('aceh') || text.includes('banda aceh')) slug = 'aceh';
-  else if (text.includes('sumatera utara') || text.includes('sumut') || text.includes('medan')) slug = 'sumut';
-  else if (text.includes('sumatera barat') || text.includes('sumbar') || text.includes('padang')) slug = 'sumbar';
-  else if (text.includes('riau') || text.includes('pekanbaru')) slug = 'riau';
-  else if (text.includes('kepulauan riau') || text.includes('kepri') || text.includes('batam')) slug = 'kepri';
-  else if (text.includes('jambi')) slug = 'jambi';
-  else if (text.includes('sumatera selatan') || text.includes('sumsel') || text.includes('palembang')) slug = 'sumsel';
-  else if (text.includes('bangka') || text.includes('belitung') || text.includes('babel')) slug = 'babel';
-  else if (text.includes('bengkulu')) slug = 'bengkulu';
-  else if (text.includes('lampung')) slug = 'lampung';
-  else if (text.includes('kalimantan barat') || text.includes('kalbar') || text.includes('pontianak')) slug = 'kalbar';
-  else if (text.includes('kalimantan tengah') || text.includes('kalteng') || text.includes('palangkaraya')) slug = 'kalteng';
-  else if (text.includes('kalimantan selatan') || text.includes('kalsel') || text.includes('banjarmasin')) slug = 'kalsel';
-  else if (text.includes('kalimantan timur') || text.includes('kaltim') || text.includes('samarinda')) slug = 'kaltim';
-  else if (text.includes('kalimantan utara') || text.includes('kaltara')) slug = 'kaltara';
-  else if (text.includes('sulawesi utara') || text.includes('sulut') || text.includes('manado')) slug = 'sulut';
-  else if (text.includes('sulawesi tengah') || text.includes('sulteng') || text.includes('palu')) slug = 'sulteng';
-  else if (text.includes('sulawesi selatan') || text.includes('sulsel') || text.includes('makassar')) slug = 'sulsel';
-  else if (text.includes('sulawesi tenggara') || text.includes('sultra') || text.includes('kendari')) slug = 'sultra';
-  else if (text.includes('sulawesi barat') || text.includes('sulbar') || text.includes('mamuju')) slug = 'sulbar';
-  else if (text.includes('gorontalo')) slug = 'gorontalo';
-  else if (text.includes('maluku utara') || text.includes('malut')) slug = 'malut';
-  else if (text.includes('maluku') || text.includes('ambon')) slug = 'maluku';
-  else if (text.includes('nusa tenggara barat') || text.includes('ntb') || text.includes('mataram')) slug = 'ntb';
-  else if (text.includes('nusa tenggara timur') || text.includes('ntt') || text.includes('kupang')) slug = 'ntt';
-  else if (text.includes('papua')) slug = 'papua';
-  else {
-    const stopwords = ['kantor', 'wilayah', 'Yayasan', 'kemenkumham', 'pemasyarakatan', 'dinas', 'provinsi', 'admin', 'Pesantren', 'Kampus'];
-    const rawWords = (name || wilayah || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]+/g, ' ')
-      .split(/\s+/)
-      .filter((w) => w && !stopwords.includes(w));
-    slug = rawWords.slice(0, 2).join('') || (code ? code.toLowerCase().replace(/[^a-z0-9]/g, '') : 'wilayah');
-  }
+const EMAIL_STOPWORDS = ['yayasan', 'pondok', 'pesantren', 'ponpes', 'pp', 'admin', 'dan', 'the'];
+
+export const generateRecommendedEmail = (name, _wilayah, code) => {
+  const words = (name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w && !EMAIL_STOPWORDS.includes(w));
+  const slug = words.slice(0, 2).join('') || (code ? code.toLowerCase().replace(/[^a-z0-9]/g, '') : '');
   return slug ? `admin.${slug}@sapakita.id` : '';
 };
 
@@ -199,10 +165,6 @@ export default function YayasanCreate() {
       setErrorMsg('Nama Yayasan Pesantren wajib diisi.');
       return;
     }
-    if (formData.provinces.length === 0) {
-      setErrorMsg('Pilih minimal satu provinsi cakupan wilayah kerja.');
-      return;
-    }
     if (!formData.adminEmail.trim()) {
       setErrorMsg('Email login administrator wajib diisi.');
       return;
@@ -214,10 +176,14 @@ export default function YayasanCreate() {
 
     setIsSubmitting(true);
     try {
-      const targetWilayah = formData.wilayah || formData.provinces[0] || formData.YayasanName || 'Indonesia';
+      // Yayasan tidak terikat wilayah; tanpa provinsi operasional, wilayah default "Nasional".
+      const targetWilayah = formData.provinces.length > 0
+        ? (formData.wilayah && formData.wilayah !== 'Nasional' ? formData.wilayah : formData.provinces[0])
+        : 'Nasional';
       const effectivePassword = formData.adminPassword?.trim() || generateRandomPassword();
       const payload = {
         ...formData,
+        name: formData.YayasanName,
         wilayah: targetWilayah,
         adminPassword: effectivePassword,
       };
@@ -302,8 +268,8 @@ export default function YayasanCreate() {
             </h2>
             <p className="text-teal-100 text-xs">
               {isEditing 
-                ? 'Perbarui data wilayah kerja koordinasi dan akun administrator Yayasan Pesantren'
-                : 'Daftarkan Yayasan Pesantren baru sebagai koordinator Kampus dan buat kredensial akun administrator Yayasan'}
+                ? 'Perbarui data Yayasan Pesantren dan akun administrator Yayasan'
+                : 'Daftarkan Yayasan Pesantren baru sebagai induk Pondok Pesantren dan buat kredensial akun administrator Yayasan'}
             </p>
           </div>
         </div>
@@ -320,15 +286,15 @@ export default function YayasanCreate() {
       {/* Main Form */}
       <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
         
-        {/* Section 1: Informasi & Wilayah Yayasan */}
+        {/* Section 1: Informasi Yayasan */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div className="p-5 border-b border-slate-100 bg-slate-50/60 flex items-center gap-3">
             <div className="p-2 rounded-xl bg-primary/10 text-primary">
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">Informasi & Wilayah Yayasan</h3>
-              <p className="text-[11px] text-slate-500">Nama Yayasan Pesantren, kode wilayah resmi, dan cakupan provinsi kerja</p>
+              <h3 className="text-sm font-bold text-slate-800">Informasi Yayasan</h3>
+              <p className="text-[11px] text-slate-500">Kode, nama resmi Yayasan Pesantren, dan provinsi operasional (opsional)</p>
             </div>
           </div>
 
@@ -358,14 +324,13 @@ export default function YayasanCreate() {
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: Yayasan Jawa Barat"
+                  placeholder="Contoh: Yayasan Muhammadiyah"
                   value={formData.YayasanName}
                   onChange={(e) => {
                     const val = e.target.value;
                     const next = { ...formData, YayasanName: val };
-                    const currentWilayah = formData.wilayah || formData.provinces[0] || val || '';
                     if (!isEmailManuallyEdited || !formData.adminEmail || formData.adminEmail === 'superadmin@sapakita.id' || formData.adminEmail.includes('@sapakita.id')) {
-                      next.adminEmail = generateRecommendedEmail(val, currentWilayah, formData.code);
+                      next.adminEmail = generateRecommendedEmail(val, null, formData.code);
                       next.adminName = val ? `Admin ${val}` : '';
                     }
                     setFormData(next);
@@ -380,7 +345,7 @@ export default function YayasanCreate() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Provinsi Cakupan Wilayah Kerja <span className="text-rose-500">*</span>
+                  Provinsi Operasional <span className="text-slate-400 font-normal normal-case">(Opsional)</span>
                 </label>
                 <span className="text-[11px] font-semibold text-slate-500">
                   {formData.provinces.length} provinsi dipilih
@@ -394,24 +359,16 @@ export default function YayasanCreate() {
                   if (prov && !formData.provinces.includes(prov)) {
                     const nextProvinces = [...formData.provinces, prov];
                     const nextWilayah = formData.wilayah || prov;
-                    const next = {
+                    setFormData({
                       ...formData,
                       provinces: nextProvinces,
                       wilayah: nextWilayah,
-                    };
-                    if (!formData.YayasanName) {
-                      next.YayasanName = `Yayasan ${prov}`;
-                      next.adminName = `Admin Yayasan ${prov}`;
-                    }
-                    if (!isEmailManuallyEdited || !formData.adminEmail || formData.adminEmail === 'superadmin@sapakita.id' || formData.adminEmail.includes('@sapakita.id')) {
-                      next.adminEmail = generateRecommendedEmail(next.YayasanName || prov, prov, formData.code);
-                    }
-                    setFormData(next);
+                    });
                   }
                 }}
                 className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-2xs cursor-pointer"
               >
-                <option value="">-- Pilih Provinsi Cakupan (Klik untuk menambahkan) --</option>
+                <option value="">-- Pilih Provinsi (Klik untuk menambahkan) --</option>
                 {provinces.map((p) => (
                   <option key={p} value={p} disabled={formData.provinces.includes(p)}>
                     {p} {formData.provinces.includes(p) ? '✓ (Sudah Ditambahkan)' : ''}
@@ -420,7 +377,7 @@ export default function YayasanCreate() {
               </select>
 
               <p className="text-[11px] text-slate-400">
-                Pilih provinsi cakupan. Sistem akan otomatis menyelaraskan wilayah dan rekomendasi email administrator Yayasan.
+                Kosongkan jika Yayasan beroperasi secara nasional. Lokasi tiap Pondok Pesantren diisi saat pondok didaftarkan.
               </p>
 
               {/* Chip Badges */}
@@ -453,9 +410,9 @@ export default function YayasanCreate() {
                   ))}
                 </div>
               ) : (
-                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-800 text-xs flex items-center gap-2">
-                  <Info className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Belum ada provinsi yang dipilih. Pilih satu atau beberapa provinsi melalui dropdown di atas.</span>
+                <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-sky-800 text-xs flex items-center gap-2">
+                  <Info className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span>Tidak ada provinsi dipilih. Wilayah Yayasan akan tercatat sebagai <strong>Nasional</strong>.</span>
                 </div>
               )}
             </div>
@@ -471,7 +428,7 @@ export default function YayasanCreate() {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-800">Kredensial Akun & Keamanan</h3>
-                <p className="text-[11px] text-slate-500">Kredensial akun login administrator untuk mengelola dan memantau wilayah ini</p>
+                <p className="text-[11px] text-slate-500">Kredensial akun login administrator untuk mengelola dan memantau Pondok Pesantren di bawah Yayasan ini</p>
               </div>
             </div>
             <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
@@ -490,13 +447,13 @@ export default function YayasanCreate() {
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                   <input
                     type="text"
-                    placeholder="Contoh: Admin Yayasan Jawa Barat"
+                    placeholder="Contoh: Admin Yayasan Muhammadiyah"
                     value={formData.adminName}
                     onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
                     className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-2xs"
                   />
                 </div>
-                <span className="text-[11px] text-slate-400">Nama staf atau pejabat administrator wilayah</span>
+                <span className="text-[11px] text-slate-400">Nama pengurus atau staf administrator Yayasan</span>
               </div>
 
               {/* Telepon */}
@@ -527,8 +484,7 @@ export default function YayasanCreate() {
                 <button
                   type="button"
                   onClick={() => {
-                    const currentWilayah = formData.provinces[0] || formData.wilayah || formData.YayasanName || '';
-                    const rec = generateRecommendedEmail(formData.YayasanName, currentWilayah, formData.code);
+                    const rec = generateRecommendedEmail(formData.YayasanName, null, formData.code);
                     if (rec) {
                       setFormData({ ...formData, adminEmail: rec });
                       setIsEmailManuallyEdited(false);
@@ -556,7 +512,7 @@ export default function YayasanCreate() {
                 />
               </div>
               <p className="text-[11px] text-slate-400 font-mono">
-                Format resmi: <span className="text-slate-600">admin.[wilayah]@sapakita.id</span>
+                Format resmi: <span className="text-slate-600">admin.[namayayasan]@sapakita.id</span>
               </p>
             </div>
 
@@ -635,7 +591,7 @@ export default function YayasanCreate() {
                     <p className={`text-xs font-bold ${formData.status === 'Aktif' ? 'text-emerald-800' : 'text-slate-700'}`}>
                       Langsung Aktif
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Admin dapat login dan menaungi Kampus binaan</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">Admin dapat login dan menaungi Pondok Pesantren binaan</p>
                   </div>
                 </button>
 
@@ -657,7 +613,7 @@ export default function YayasanCreate() {
                     <p className={`text-xs font-bold ${formData.status === 'Nonaktif' ? 'text-rose-800' : 'text-slate-700'}`}>
                       Nonaktif / Penangguhan
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Akses masuk dan sinkronisasi wilayah ditangguhkan</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">Akses masuk admin Yayasan ditangguhkan</p>
                   </div>
                 </button>
               </div>
@@ -686,7 +642,7 @@ export default function YayasanCreate() {
               <div className="space-y-1">
                 <h3 className="text-sm font-bold text-slate-800">Zona Berbahaya: Hapus Yayasan Pesantren</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Menghapus Yayasan Pesantren bersifat permanen. Sesuai regulasi sistem, Yayasan Pesantren hanya dapat dihapus apabila sudah tidak memiliki Kampus binaan dan tidak ada akun Admin Yayasan terdaftar.
+                  Menghapus Yayasan Pesantren bersifat permanen. Sesuai regulasi sistem, Yayasan Pesantren hanya dapat dihapus apabila sudah tidak memiliki Pondok Pesantren binaan dan tidak ada akun Admin Yayasan terdaftar.
                 </p>
               </div>
             </div>
@@ -694,7 +650,7 @@ export default function YayasanCreate() {
             <div className="pt-3 border-t border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="text-[11px] text-rose-600 font-medium flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                <span>Pastikan cabang Kampus binaan telah dipindahkan atau dikosongkan sebelum menghapus.</span>
+                <span>Pastikan Pondok Pesantren binaan telah dipindahkan atau dikosongkan sebelum menghapus.</span>
               </div>
               <button
                 type="button"
@@ -779,9 +735,9 @@ export default function YayasanCreate() {
               </div>
 
               <div className="flex justify-between items-center pb-2 border-b border-slate-200/60">
-                <span className="text-slate-500 font-medium">Provinsi Cakupan</span>
+                <span className="text-slate-500 font-medium">Provinsi Operasional</span>
                 <span className="font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded text-[11px] border border-teal-200/60">
-                  {(createdCredentials.provinces || []).join(', ')}
+                  {(createdCredentials.provinces || []).length > 0 ? createdCredentials.provinces.join(', ') : 'Nasional'}
                 </span>
               </div>
 
@@ -830,7 +786,7 @@ export default function YayasanCreate() {
               <button
                 type="button"
                 onClick={() => {
-                  const fullText = `*Kredensial Akun Administrator Yayasan SapaKita*\nYayasan Pesantren: ${createdCredentials.name} (${createdCredentials.code})\nWilayah: ${createdCredentials.wilayah}\nProvinsi: ${(createdCredentials.provinces || []).join(', ')}\nNama Admin: ${createdCredentials.adminName}\nEmail: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\n\nSilakan login di portal SapaKita.`;
+                  const fullText = `*Kredensial Akun Administrator Yayasan SapaKita*\nYayasan Pesantren: ${createdCredentials.name} (${createdCredentials.code})\nProvinsi Operasional: ${(createdCredentials.provinces || []).length > 0 ? createdCredentials.provinces.join(', ') : 'Nasional'}\nNama Admin: ${createdCredentials.adminName}\nEmail: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\n\nSilakan login di portal SapaKita.`;
                   handleCopy(fullText, 'modal-all');
                 }}
                 className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
@@ -891,7 +847,7 @@ export default function YayasanCreate() {
                 Apakah Anda yakin ingin menghapus <span className="underline">{formData.YayasanName || 'Yayasan Pesantren ini'}</span> {formData.code ? `(${formData.code})` : ''}?
               </p>
               <p className="text-[11px] text-rose-600 leading-relaxed">
-                Peringatan: Yayasan Pesantren hanya diperbolehkan dihapus jika sudah tidak memiliki Kampus binaan dan akun admin terdaftar.
+                Peringatan: Yayasan Pesantren hanya diperbolehkan dihapus jika sudah tidak memiliki Pondok Pesantren binaan dan akun admin terdaftar.
               </p>
             </div>
 

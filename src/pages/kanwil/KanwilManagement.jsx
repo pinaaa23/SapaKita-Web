@@ -166,7 +166,7 @@ export default function YayasanManagement() {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Yakin ingin menghapus ${name}? Hanya diperbolehkan jika Yayasan tidak memiliki Kampus.`)) {
+    if (!window.confirm(`Yakin ingin menghapus ${name}? Hanya diperbolehkan jika Yayasan tidak memiliki Pondok Pesantren.`)) {
       return;
     }
     try {
@@ -180,7 +180,7 @@ export default function YayasanManagement() {
   const handleAssignSubmit = async (e) => {
     e.preventDefault();
     if (!assignForm.branchId || !assignForm.province || !assignForm.YayasanId) {
-      alert('Pilih Kampus, Provinsi resmi, dan Yayasan Pesantren tujuan!');
+      alert('Pilih Pondok Pesantren, Provinsi resmi, dan Yayasan Pesantren tujuan!');
       return;
     }
 
@@ -191,11 +191,11 @@ export default function YayasanManagement() {
         YayasanId: assignForm.YayasanId,
         reason: assignForm.reason,
       });
-      alert('Kampus berhasil ditetapkan ke Yayasan Pesantren yang sesuai!');
+      alert('Pondok Pesantren berhasil ditetapkan ke Yayasan Pesantren yang sesuai!');
       setIsAssignModalOpen(false);
       fetchData();
     } catch (err) {
-      alert(err.message || 'Gagal menetapkan Kampus ke Yayasan.');
+      alert(err.message || 'Gagal menetapkan Pondok Pesantren ke Yayasan.');
     } finally {
       setIsSubmittingAssign(false);
     }
@@ -240,22 +240,21 @@ export default function YayasanManagement() {
       'No': idx + 1,
       'Kode Yayasan': k.code || '-',
       'Nama Yayasan Pesantren': k.YayasanName || k.name || '-',
-      'Wilayah / Regional': k.wilayah || k.region || '-',
-      'Provinsi Cakupan': Array.isArray(k.provinces) ? k.provinces.join(', ') : (k.provinces || '-'),
+      'Provinsi Operasional': Array.isArray(k.provinces) && k.provinces.length > 0 ? k.provinces.join(', ') : 'Nasional',
       'Nama Admin Yayasan': k.adminName || k.adminUser?.name || '-',
       'Email Admin Yayasan': k.adminEmail || k.adminUser?.email || '-',
       'Nomor Telepon': k.adminPhone || k.adminUser?.phone || '-',
-      'Jumlah Kampus Binaan': k.KampusCount ?? (k.assignedKampuss?.length || 0),
+      'Jumlah Pondok Pesantren Binaan': k.uptCount ?? (k.assignedUpts?.length || 0),
       'Status Operasional': k.status === 'Aktif' || k.status === 'Active' ? 'Aktif' : 'Nonaktif',
     }));
 
     const activeCount = filteredYayasans.filter(k => k.status === 'Aktif' || k.status === 'Active').length;
-    const totalKampus = filteredYayasans.reduce((sum, k) => sum + (k.KampusCount ?? (k.assignedKampuss?.length || 0)), 0);
+    const totalPondok = filteredYayasans.reduce((sum, k) => sum + (k.uptCount ?? (k.assignedUpts?.length || 0)), 0);
 
-    const filename = `Daftar_Kantor_Wilayah_Nasional_${new Date().toISOString().split('T')[0]}.xlsx`;
+    const filename = `Daftar_Yayasan_Pesantren_${new Date().toISOString().split('T')[0]}.xlsx`;
     const success = exportToExcel(exportData, filename, 'Yayasan Pesantren', {
-      title: 'LAPORAN DATA MASTER Yayasan Pesantren (Yayasan)',
-      subtitle: 'Daftar Seluruh Yayasan Pesantren Pemasyarakatan Nasional',
+      title: 'LAPORAN DATA MASTER YAYASAN PESANTREN',
+      subtitle: 'Daftar Seluruh Yayasan Pesantren Terdaftar di SapaKita',
       metadata: {
         'Tingkat': 'Pusat / Nasional',
         'Dicetak Oleh': `${user?.name || 'Super Administrator'} (Super Administrator)`,
@@ -265,7 +264,7 @@ export default function YayasanManagement() {
       summaryMetrics: [
         { label: 'Total Yayasan', value: `${filteredYayasans.length} Yayasan` },
         { label: 'Yayasan Aktif', value: `${activeCount} Yayasan` },
-        { label: 'Total Kampus Terhubung', value: `${totalKampus} Kampus` },
+        { label: 'Total Pondok Pesantren Terhubung', value: `${totalPondok} Pondok` },
       ]
     });
 
@@ -421,7 +420,7 @@ export default function YayasanManagement() {
                 <th className={`py-3.5 pl-6 pr-4 font-bold text-left sticky left-0 z-20 bg-slate-50 transition-shadow ${scrolledLeft ? 'shadow-[4px_0_8px_-3px_rgba(0,0,0,0.08)]' : ''}`}>
                   Nama Yayasan
                 </th>
-                <th className="py-3.5 px-4 font-bold text-left">Kota/Kabupaten</th>
+                <th className="py-3.5 px-4 font-bold text-left">Provinsi Operasional</th>
                 <th className="py-3.5 px-4 font-bold text-left">Admin Yayasan</th>
                 <th className="py-3.5 px-4 font-bold text-center">Jumlah Pondok</th>
                 <th className="py-3.5 px-4 font-bold text-center">Status</th>
@@ -489,7 +488,7 @@ export default function YayasanManagement() {
                       <td className="py-3.5 px-4 text-left whitespace-nowrap text-xs font-medium text-slate-700">
                         <div className="flex items-center gap-1.5 truncate">
                           <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span className="truncate">{k.wilayah || k.city || k.region || k.provinces?.[0] || '-'}</span>
+                          <span className="truncate">{k.provinces?.length > 0 ? k.provinces.join(', ') : 'Nasional'}</span>
                         </div>
                       </td>
 
@@ -508,7 +507,7 @@ export default function YayasanManagement() {
                       {/* Jumlah Pondok (Angka rata tengah) */}
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <span className="inline-flex items-center justify-center font-extrabold text-xs text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200/80 shadow-2xs min-w-[32px]">
-                          {k.KampusCount ?? (k.assignedKampuss?.length || 0)}
+                          {k.uptCount ?? (k.assignedUpts?.length || 0)}
                         </span>
                       </td>
 
@@ -644,7 +643,7 @@ export default function YayasanManagement() {
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/70 shrink-0">
               <div className="flex items-center gap-2 text-amber-900">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
-                <h2 className="text-sm font-bold">Tetapkan Provinsi & Yayasan Pesantren Kampus</h2>
+                <h2 className="text-sm font-bold">Tetapkan Provinsi & Yayasan Pondok Pesantren</h2>
               </div>
               <button
                 onClick={() => setIsAssignModalOpen(false)}
@@ -657,7 +656,7 @@ export default function YayasanManagement() {
             <form onSubmit={handleAssignSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Kampus / Pesantren yang Ditetapkan
+                  Pondok Pesantren yang Ditetapkan
                 </label>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                   <div className="font-bold text-slate-800">{assignTargetBranch?.name}</div>
@@ -699,7 +698,7 @@ export default function YayasanManagement() {
                     .filter((k) => k.status === 'Aktif')
                     .map((k) => (
                       <option key={k.id} value={k.id}>
-                        {k.name} ({k.provinces && k.provinces.length > 0 ? k.provinces.join(', ') : 'Semua'})
+                        {k.name} ({k.provinces && k.provinces.length > 0 ? k.provinces.join(', ') : 'Nasional'})
                       </option>
                     ))}
                 </select>
@@ -741,7 +740,7 @@ export default function YayasanManagement() {
 
       {/* MODAL DETAIL Yayasan & DAFTAR Kampus BINAAN BESERTA Pimpinan Kampus */}
       {detailYayasan && (() => {
-        const Kampuss = detailYayasan.assignedKampuss || [];
+        const Kampuss = detailYayasan.assignedUpts || [];
         const totalKampus = Kampuss.length;
         const totalSantri = Kampuss.reduce((acc, u) => acc + (Number(u.inmateCount) || 0), 0);
         const totalCapacity = Kampuss.reduce((acc, u) => acc + (Number(u.capacity) || 0), 0);
@@ -772,7 +771,7 @@ export default function YayasanManagement() {
                     </div>
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
                       <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>Provinsi Cakupan: <strong className="text-slate-700 font-semibold">{detailYayasan.wilayah || (detailYayasan.provinces || []).join(', ') || 'Indonesia'}</strong></span>
+                      <span>Provinsi Operasional: <strong className="text-slate-700 font-semibold">{(detailYayasan.provinces || []).length > 0 ? detailYayasan.provinces.join(', ') : 'Nasional'}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -796,7 +795,7 @@ export default function YayasanManagement() {
                       <div className="p-1.5 rounded-lg bg-blue-50 text-primary">
                         <MapPin className="w-4 h-4" />
                       </div>
-                      <span>Wilayah Kerja Koordinasi</span>
+                      <span>Provinsi Operasional</span>
                     </div>
                     <div className="space-y-2">
                       <div className="flex flex-wrap gap-1.5">
@@ -809,12 +808,12 @@ export default function YayasanManagement() {
                           ))
                         ) : (
                           <span className="text-xs text-slate-500 font-medium">
-                            {detailYayasan.wilayah || 'Indonesia'}
+                            Nasional
                           </span>
                         )}
                       </div>
                       <p className="text-[11px] text-slate-400">
-                        Membawahi dan mengkoordinasikan Kampus Pemasyarakatan pada wilayah provinsi di atas.
+                        Yayasan menaungi Pondok Pesantren di mana pun lokasinya. Lokasi tiap pondok tercatat pada data Pondok Pesantren.
                       </p>
                     </div>
                   </div>
@@ -878,8 +877,8 @@ export default function YayasanManagement() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kampus Binaan</p>
-                      <h4 className="text-lg font-black text-slate-800 mt-0.5">{totalKampus} <span className="text-xs font-normal text-slate-500">Satker</span></h4>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pondok Pesantren Binaan</p>
+                      <h4 className="text-lg font-black text-slate-800 mt-0.5">{totalKampus} <span className="text-xs font-normal text-slate-500">Pondok</span></h4>
                     </div>
                     <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600">
                       <Building2 className="w-4 h-4" />
@@ -898,7 +897,7 @@ export default function YayasanManagement() {
 
                   <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between">
                     <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kapasitas Wilayah</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Kapasitas</p>
                       <h4 className="text-lg font-black text-slate-800 mt-0.5">{totalCapacity.toLocaleString('id-ID')} <span className="text-xs font-normal text-slate-500">Tempat ({overallOccupancy}%)</span></h4>
                     </div>
                     <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
@@ -915,11 +914,11 @@ export default function YayasanManagement() {
                         <Users className="w-4 h-4" />
                       </div>
                       <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Daftar Kampus & Kepala Satuan Kerja
+                        Daftar Pondok Pesantren & Pimpinan Pondok
                       </h3>
                     </div>
                     <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-xl border border-blue-200/60 shadow-2xs">
-                      {totalKampus} Kampus Dinaungi
+                      {totalKampus} Pondok Dinaungi
                     </span>
                   </div>
 
@@ -992,7 +991,7 @@ export default function YayasanManagement() {
                               <div className="flex items-center justify-between">
                                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                                   <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-                                  Pimpinan Kampus
+                                  Pimpinan Pondok
                                 </span>
                                 {Kampus.headEmail && Kampus.headEmail !== '-' ? (
                                   <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
@@ -1019,7 +1018,7 @@ export default function YayasanManagement() {
                                       type="button"
                                       onClick={() => handleCopy(Kampus.headEmail, `Kampus-email-${idx}`)}
                                       className="p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-primary transition-colors cursor-pointer shrink-0"
-                                      title="Salin Email Pimpinan Kampus"
+                                      title="Salin Email Pimpinan Pondok"
                                     >
                                       {copiedField === `Kampus-email-${idx}` ? (
                                         <Check className="w-3 h-3 text-emerald-600" />
@@ -1046,9 +1045,9 @@ export default function YayasanManagement() {
                       <div className="w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mx-auto">
                         <Building2 className="w-5 h-5" />
                       </div>
-                      <p className="text-xs font-bold text-slate-700">Belum Ada Kampus yang Dinaungi</p>
+                      <p className="text-xs font-bold text-slate-700">Belum Ada Pondok Pesantren yang Dinaungi</p>
                       <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                        Yayasan ini belum menaungi Kampus manapun. Anda dapat menetapkan Kampus binaan melalui tabel penetapan di bawah.
+                        Yayasan ini belum menaungi Pondok Pesantren manapun. Anda dapat menetapkan Pondok Pesantren binaan melalui tabel penetapan di bawah.
                       </p>
                     </div>
                   )}

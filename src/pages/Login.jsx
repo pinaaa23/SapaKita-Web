@@ -10,6 +10,7 @@ import {
   LogIn
 } from 'lucide-react';
 import { login as loginApi, forgotPasswordApi, clearAuthSession } from '../services/api';
+import { authenticateLocalYayasan } from '../services/kanwilService';
 import { useAuth } from '../context/AuthContext';
 import bgImage from '../assets/Background_SapaKita.jpg';
 
@@ -81,6 +82,11 @@ export default function Login() {
           }
         }
       } catch (apiErr) {
+        // Backend belum tersedia: coba akun Admin Yayasan yang didaftarkan Superadmin secara lokal.
+        if (apiErr?.isNetworkError || apiErr?.status === 0) {
+          responseData = await authenticateLocalYayasan(idLower, password);
+        }
+
         const isDemoIdentifier = idLower.includes('spv') || idLower.includes('supervisor') ||
           idLower.includes('kantin') || idLower.includes('kasir') || idLower.includes('kopontren') ||
           idLower.includes('superadmin') || (idLower.includes('super') && !idLower.includes('supervisor')) ||
@@ -88,11 +94,11 @@ export default function Login() {
           idLower.includes('kanwil') || idLower.includes('yayasan') ||
           idLower.includes('finance') || idLower.includes('keuangan');
 
-        if (!isDemoIdentifier && !import.meta.env.DEV && (apiErr.status === 401 || apiErr.status === 400)) {
+        if (responseData) {
+          // Login lokal berhasil, lewati akun demo.
+        } else if (!isDemoIdentifier && !import.meta.env.DEV && (apiErr.status === 401 || apiErr.status === 400)) {
           throw apiErr;
-        }
-
-        if (import.meta.env.DEV || isDemoIdentifier) {
+        } else if (import.meta.env.DEV || isDemoIdentifier) {
           if (idLower.includes('spv') || idLower.includes('supervisor')) {
             responseData = {
               token: 'mock-jwt-token-spv-' + Date.now(),

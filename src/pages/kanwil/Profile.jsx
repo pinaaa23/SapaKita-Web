@@ -29,7 +29,7 @@ export default function YayasanProfile() {
   const YayasanName = authUser?.YayasanName || authUser?.Yayasan?.name || 'Yayasan Pesantren';
   const YayasanCode = authUser?.Yayasan?.code || 'KW';
   const YayasanRegion = authUser?.Yayasan?.region || YayasanName;
-  const YayasanProvinces = authUser?.Yayasan?.provinces || (authUser?.wilayah ? [authUser.wilayah] : ['Wilayah Kerja Yayasan']);
+  const YayasanProvinces = authUser?.Yayasan?.provinces?.length > 0 ? authUser.Yayasan.provinces : ['Nasional'];
 
   // State for Account Info
   const [isEditingInfo, setIsEditingInfo] = useState(false);
@@ -257,7 +257,7 @@ export default function YayasanProfile() {
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">Provinsi Cakupan / Yurisdiksi Kerja</span>
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">Provinsi Operasional</span>
                 <div className="flex flex-wrap gap-2">
                   {YayasanProvinces.map((prov, idx) => (
                     <span 
@@ -270,7 +270,7 @@ export default function YayasanProfile() {
                   ))}
                 </div>
                 <p className="text-[11px] text-slate-400 mt-2">
-                  Seluruh pendaftaran Kampus baru oleh Yayasan ini akan otomatis berada di bawah yurisdiksi provinsi cakupan di atas.
+                  Yayasan dapat menaungi Pondok Pesantren di provinsi mana pun. Lokasi tiap pondok tercatat pada data Pondok Pesantren.
                 </p>
               </div>
             </div>

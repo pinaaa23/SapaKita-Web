@@ -9,6 +9,148 @@ import { getInmates } from './inmateService';
 
 export const isKanwilDemoEnabled = () => true;
 
+// =============================================================================
+// FALLBACK LOKAL (localStorage) — dipakai selama backend SapaKita belum tersedia.
+// Hanya aktif saat server tidak dapat dihubungi (network error), sehingga error
+// validasi dari backend asli tetap tampil apa adanya setelah backend siap.
+// =============================================================================
+const YAYASAN_STORAGE_KEY = 'sapakita_yayasan_v1';
+
+const isOfflineError = (err) => Boolean(err?.isNetworkError || err?.status === 0);
+
+const readLocalYayasan = () => {
+  try {
+    const raw = localStorage.getItem(YAYASAN_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.warn('[KanwilService] Gagal membaca data Yayasan lokal:', e);
+    return [];
+  }
+};
+
+const writeLocalYayasan = (list) => {
+  localStorage.setItem(YAYASAN_STORAGE_KEY, JSON.stringify(list));
+};
+
+// Password admin lokal disimpan sebagai hash SHA-256, bukan teks asli.
+// crypto.subtle hanya tersedia di secure context (https / localhost).
+const hashLocalPassword = async (password) => {
+  if (globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(String(password));
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    return `sha256:${hex}`;
+  }
+  return `plain:${password}`;
+};
+
+/**
+ * Login fallback untuk akun Admin Yayasan yang dibuat saat backend belum tersedia.
+ * Mengembalikan null jika email tidak terdaftar di data lokal.
+ */
+export const authenticateLocalYayasan = async (identifier, password) => {
+  const email = String(identifier || '').trim().toLowerCase();
+  const item = readLocalYayasan().find((k) => (k.adminEmail || '').toLowerCase() === email);
+  if (!item) return null;
+
+  if (!item.passwordHash) {
+    const err = new Error('Akun ini dibuat sebelum login lokal tersedia. Edit Yayasan dari akun Superadmin untuk membuat password baru.');
+    err.status = 403;
+    throw err;
+  }
+  if ((await hashLocalPassword(password)) !== item.passwordHash) {
+    const err = new Error('Email atau password salah');
+    err.status = 401;
+    throw err;
+  }
+  if (item.status !== 'Aktif') {
+    const err = new Error('Akun Yayasan sedang dinonaktifkan. Hubungi Superadmin.');
+    err.status = 403;
+    throw err;
+  }
+
+  return {
+    token: `mock-jwt-token-yayasan-${item.id}-${Date.now()}`,
+    user: {
+      id: `local-admin-${item.id}`,
+      name: item.adminName || `Admin ${item.name}`,
+      email: item.adminEmail,
+      phone: item.adminPhone || null,
+      role: 'admin_kanwil',
+      kanwilId: item.id,
+      kanwilName: item.name,
+      wilayah: item.region,
+      Yayasan: { id: item.id, name: item.name, provinces: item.provinces || [] },
+    },
+  };
+};
+
+// Bentuk data disamakan dengan hasil mapping API di getAllKanwilsForSuperadmin.
+// passwordHash sengaja dibuang agar tidak ikut tampil/terekspor.
+const toYayasanView = ({ passwordHash, ...k }) => ({
+  ...k,
+  kanwilName: k.name,
+  YayasanName: k.name,
+  wilayah: k.region,
+  uptCount: k.assignedUpts?.length || 0,
+  assignedUpts: k.assignedUpts || [],
+  adminCount: k.adminEmail ? 1 : 0,
+  adminUser: k.adminEmail ? { name: k.adminName, email: k.adminEmail, phone: k.adminPhone } : null,
+});
+
+const saveLocalYayasan = async (payload) => {
+  const list = readLocalYayasan();
+  const name = (payload.kanwilName || payload.name || '').trim();
+  const email = (payload.adminEmail || '').trim().toLowerCase();
+
+  const duplicateName = list.find((k) => k.id !== payload.id && k.name.toLowerCase() === name.toLowerCase());
+  if (duplicateName) {
+    const err = new Error(`Nama Yayasan "${name}" sudah terdaftar.`);
+    err.status = 409;
+    throw err;
+  }
+  const duplicateEmail = email && list.find((k) => k.id !== payload.id && (k.adminEmail || '').toLowerCase() === email);
+  if (duplicateEmail) {
+    const err = new Error(`Email ${email} sudah dipakai oleh ${duplicateEmail.name}.`);
+    err.status = 409;
+    throw err;
+  }
+
+  const now = new Date().toISOString();
+  const base = {
+    name,
+    region: payload.wilayah || payload.region || 'Nasional',
+    provinces: payload.provinces || [],
+    adminEmail: email || null,
+    adminName: payload.adminName || null,
+    adminPhone: payload.adminPhone || null,
+  };
+  if (payload.adminPassword) {
+    base.passwordHash = await hashLocalPassword(payload.adminPassword);
+  }
+
+  const idx = payload.id ? list.findIndex((k) => k.id === payload.id) : -1;
+  let saved;
+  if (idx >= 0) {
+    saved = { ...list[idx], ...base, updatedAt: now };
+    list[idx] = saved;
+  } else {
+    saved = {
+      ...base,
+      id: `local-yys-${Date.now()}`,
+      code: payload.code || `KW-${(list.length + 1).toString().padStart(2, '0')}`,
+      status: payload.status || 'Aktif',
+      assignedUpts: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    list.push(saved);
+  }
+  writeLocalYayasan(list);
+  return toYayasanView(saved);
+};
+
 /**
  * Autentikasi akun Admin Kanwil fallback
  */
@@ -162,6 +304,7 @@ export const getAllKanwilsForSuperadmin = async () => {
         code: k.code,
         name: k.name,
         kanwilName: k.name,
+        YayasanName: k.name,
         wilayah: k.region,
         region: k.region,
         status: k.status,
@@ -177,6 +320,10 @@ export const getAllKanwilsForSuperadmin = async () => {
       };
     });
   } catch (err) {
+    if (isOfflineError(err)) {
+      console.warn('[KanwilService] Backend tidak tersedia, memakai data Yayasan lokal.');
+      return readLocalYayasan().map(toYayasanView);
+    }
     console.error('[KanwilService] Error fetching kanwils from API:', err);
     throw err;
   }
@@ -209,6 +356,18 @@ export const getAllAvailableUptsForSuperadmin = async (currentKanwilId = null) =
  * Mendukung pembuatan/pembaruan akun Administrator Kanwil secara terintegrasi (1 Kanwil 1 Admin)
  */
 export const saveKanwilFromSuperadmin = async (kanwilPayload) => {
+  try {
+    return await saveKanwilToApi(kanwilPayload);
+  } catch (err) {
+    if (isOfflineError(err)) {
+      console.warn('[KanwilService] Backend tidak tersedia, Yayasan disimpan ke localStorage.');
+      return await saveLocalYayasan(kanwilPayload);
+    }
+    throw err;
+  }
+};
+
+const saveKanwilToApi = async (kanwilPayload) => {
   const isEditing = Boolean(kanwilPayload.id);
 
   if (isEditing) {
@@ -250,20 +409,43 @@ export const saveKanwilFromSuperadmin = async (kanwilPayload) => {
  * Mengubah status aktif/nonaktif Kanwil
  */
 export const toggleKanwilStatus = async (kanwilId) => {
-  const res = await apiFetch(`/api/kanwil/${kanwilId}/status`, {
-    method: 'PATCH',
-  });
-  return res.data;
+  try {
+    const res = await apiFetch(`/api/kanwil/${kanwilId}/status`, {
+      method: 'PATCH',
+    });
+    return res.data;
+  } catch (err) {
+    if (!isOfflineError(err)) throw err;
+    const list = readLocalYayasan();
+    const item = list.find((k) => k.id === kanwilId);
+    if (!item) throw new Error('Data Yayasan tidak ditemukan.');
+    item.status = item.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+    item.updatedAt = new Date().toISOString();
+    writeLocalYayasan(list);
+    return toYayasanView(item);
+  }
 };
 
 /**
  * Menghapus Kanwil (Hanya jika belum memiliki UPT)
  */
 export const deleteKanwilFromSuperadmin = async (kanwilId) => {
-  const res = await apiFetch(`/api/kanwil/${kanwilId}`, {
-    method: 'DELETE',
-  });
-  return res;
+  try {
+    const res = await apiFetch(`/api/kanwil/${kanwilId}`, {
+      method: 'DELETE',
+    });
+    return res;
+  } catch (err) {
+    if (!isOfflineError(err)) throw err;
+    const list = readLocalYayasan();
+    const item = list.find((k) => k.id === kanwilId);
+    if (!item) throw new Error('Data Yayasan tidak ditemukan.');
+    if ((item.assignedUpts || []).length > 0) {
+      throw new Error('Yayasan masih menaungi Pondok Pesantren dan tidak dapat dihapus.');
+    }
+    writeLocalYayasan(list.filter((k) => k.id !== kanwilId));
+    return { success: true };
+  }
 };
 
 /**

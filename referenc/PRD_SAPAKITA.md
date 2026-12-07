@@ -40,8 +40,8 @@ Untuk menjamin konsistensi 100% pada seluruh baris kode, dokumentasi API, skema 
 | **WBP (Warga Binaan Pemasyarakatan)** | **Santri / Santriwati** | Pengguna pemilik akun pemanggil di bilik wartel pesantren. |
 | **Nomor Registrasi WBP / NIP** | **NIS (Nomor Induk Santri)** | Identitas alfanumerik unik santri untuk login ke bilik. |
 | **Keluarga / Penjamin / Family** | **Wali Santri / Orang Tua** | Pihak keluarga penerima panggilan telepon/video call. |
-| **Lapas / Rutan / UPT / Branch** | **Komplek Pondok Pesantren** | Entitas cabang pesantren (misal: Kampus Putra, Kampus Putri). |
-| **Kanwil (Kantor Wilayah)** | **Yayasan / Pengurus Pusat** | Badan hukum/induk yayasan yang menaungi multi-kampus. |
+| **Lapas / Rutan / UPT / Branch** | **Pondok Pesantren (Ponpes)** | Entitas pondok pesantren di bawah yayasan (misal: Ponpes Darussalam Putra, Ponpes Darussalam Putri). |
+| **Kanwil (Kantor Wilayah)** | **Yayasan / Pengurus Pusat** | Badan hukum/induk yayasan yang menaungi satu atau beberapa pondok pesantren. Yayasan tidak terikat wilayah; `region` default `"Nasional"`. |
 | **Wartelsus / Bilik Telepon Lapas** | **Wartel Santri / Bilik Telepon Santri** | Fasilitas bilik fisik tempat tablet/kios telepon ditempatkan. |
 | **Kantin Lapas / Canteen** | **Koperasi Pondok Pesantren (Kopontren)** | Unit usaha pesantren tempat santri membeli voucher panggilan. |
 | **Inkopasindo** | **DITIADAKAN / DIHAPUS** | **Role, menu, dan bagi hasil Inkopasindo dihapus 100%.** |
@@ -59,7 +59,7 @@ flowchart TD
     SA["Super Administrator (Platform Owner)"]
     FA["Admin Keuangan Platform (Finance)"]
     YY["Admin Yayasan / Pengurus Pusat"]
-    KP["Pimpinan Kampus / Kepala Pondok"]
+    KP["Pimpinan Pondok / Kepala Pondok"]
     SPV["Supervisor Kesantrian / Keamanan Pondok"]
     KOP["Operator Kopontren (Kasir Koperasi)"]
     SAN["Santri / Santriwati (Kiosk Wartel)"]
@@ -67,7 +67,7 @@ flowchart TD
 
     SA -->|Kelola Kontrak & Billing| FA
     SA -->|Menaungi Multi-Yayasan| YY
-    YY -->|Membina Multi-Kampus| KP
+    YY -->|Membina Multi-Pondok| KP
     KP -->|Mengawasi Operasional| SPV
     KP -->|Mengawasi Transaksi| KOP
     SPV -->|Kelola Data & Paket Santri| SAN
@@ -79,26 +79,26 @@ flowchart TD
 - **Deskripsi:** Pemilik dan pengelola teknis tertinggi platform SapaKita.
 - **Wewenang & Hak Akses:**
   - Manajemen Yayasan (CRUD Yayasan Pesantren & penetapan Admin Yayasan).
-  - Manajemen Kampus Pesantren (CRUD Kampus/Komplek Pondok di bawah Yayasan).
+  - Manajemen Pondok Pesantren (CRUD Pondok Pesantren di bawah Yayasan).
   - Konfigurasi Kontrak Bisnis Platform: Penentuan persentase bagi hasil (`contractSharePercentage`), tarif acuan dasar per detik (`contractRatePerSecond`), dan penerbitan faktur tagihan pascabayar ke Kopontren.
   - Audit Trail Global, Monitoring Server LiveKit, log panggilan nasional, dan rilis aplikasi Android Kiosk (`app-releases`).
 
 ### 3.2. Admin Yayasan / Pengurus Pusat (`KANWIL_ADMIN`)
-- **Deskripsi:** Pengurus Yayasan Induk yang menaungi beberapa cabang/kampus pondok pesantren.
+- **Deskripsi:** Pengurus Yayasan Induk yang menaungi satu atau beberapa pondok pesantren.
 - **Wewenang & Hak Akses:**
-  - Melihat agregat statistik panggilan, durasi bicara, dan pertumbuhan santri di seluruh kampus naungan yayasan.
-  - Meninjau daftar kampus pesantren binaan beserta pimpinan kampus yang bertugas.
-  - Audit riwayat panggilan dan akses dengar rekaman panggilan santri lintas kampus untuk pengawasan mutu asrama.
-  - Akses read-only terhadap rekapitulasi penjualan voucher kopontren per kampus.
+  - Melihat agregat statistik panggilan, durasi bicara, dan pertumbuhan santri di seluruh pondok pesantren naungan yayasan.
+  - Meninjau daftar pondok pesantren binaan beserta pimpinan pondok yang bertugas.
+  - Audit riwayat panggilan dan akses dengar rekaman panggilan santri lintas pondok untuk pengawasan mutu asrama.
+  - Akses read-only terhadap rekapitulasi penjualan voucher kopontren per pondok pesantren.
 
-### 3.3. Pimpinan Kampus / Kepala Pondok (`BRANCH_ADMIN`)
-- **Deskripsi:** Pimpinan tertinggi di kampus/komplek pondok pesantren tertentu (misal: Kepala Pondok Kampus Putri).
+### 3.3. Pimpinan Pondok / Kepala Pondok (`BRANCH_ADMIN`)
+- **Deskripsi:** Pimpinan tertinggi di pondok pesantren tertentu (misal: Kepala Pondok Ponpes Darussalam Putri).
 - **Wewenang & Hak Akses:**
-  - Dashboard statistik komunikasi santri khusus kampus yang dipimpinnya.
+  - Dashboard statistik komunikasi santri khusus pondok pesantren yang dipimpinnya.
   - Manajemen akun staf pondok (membuat dan mengelola akun Supervisor Pondok dan Kasir Kopontren).
   - Pemantauan rekaman panggilan santri: Memutar rekaman audio/video, membaca transkrip teks hasil Speech-to-Text (STT AI) untuk investigasi kedisiplinan dan adab santri.
   - Pemantauan visual CCTV bilik santri secara langsung (live stream HLS) dan arsip rekaman video keamanan.
-  - Meninjau laporan keuangan penjualan voucher di Koperasi Pondok Pesantren kampusnya.
+  - Meninjau laporan keuangan penjualan voucher di Koperasi Pondok Pesantren yang dipimpinnya.
 
 ### 3.4. Supervisor Kesantrian / Keamanan Pondok (`SUPERVISOR`)
 - **Deskripsi:** Divisi Keamanan, Bagian Pengasuhan, atau Kesantrian yang bertugas langsung di lapangan.
@@ -106,7 +106,7 @@ flowchart TD
   - **Manajemen Santri:** Pendaftaran santri baru, edit data, upload berkas foto santri, dan **Import Massal Santri via berkas Excel/CSV**.
   - **Kontrol Hak Komunikasi:** Mengubah status komunikasi santri (`Aktif` atau `Nonaktif` / diskorsing panggilan akibat pelanggaran tata tertib pondok).
   - **Reset PIN Santri:** Melakukan reset PIN bilik jika santri lupa PIN.
-  - **Manajemen Paket Voucher Kampus:** Membuat dan mengatur tarif paket komunikasi khusus kampus pondoknya (contoh: Paket Hemat 5 Menit, Paket Rindu 25 Menit) dengan durasi bicara dan harga jual rupiah.
+  - **Manajemen Paket Voucher Pondok:** Membuat dan mengatur tarif paket komunikasi khusus pondok pesantrennya (contoh: Paket Hemat 5 Menit, Paket Rindu 25 Menit) dengan durasi bicara dan harga jual rupiah.
   - **Pemantauan CCTV Bilik:** Memantau siaran langsung kamera CCTV di bilik telepon dan area antrean wartel santri.
   - Verifikasi dan persetujuan kontak wali santri jika memerlukan approval manual.
 
@@ -137,7 +137,7 @@ flowchart TD
 ### 3.8. Admin Keuangan Platform (`FINANCE`)
 - **Deskripsi:** Tim finansial pengelola platform SapaKita (Superadmin Finance).
 - **Wewenang & Hak Akses:**
-  - Penagihan pascabayar ke seluruh Kopontren kampus pesantren.
+  - Penagihan pascabayar ke seluruh Kopontren pondok pesantren.
   - Rekapitulasi detik bicara yang dibeli per bulan berdasarkan transaksi kasir kopontren.
   - Konfigurasi rekening bank penampung bagi hasil dan validasi bukti transfer setoran Kopontren.
 
@@ -145,7 +145,7 @@ flowchart TD
 
 ## 4. ARSITEKTUR TEKNOLOGI & INFRASTRUKTUR SISTEM
 
-Ekosistem SapaKita dibangun di atas arsitektur *micro-monolith* yang modular, berkinerja tinggi, dan terisolasi per tenant (kampus).
+Ekosistem SapaKita dibangun di atas arsitektur *micro-monolith* yang modular, berkinerja tinggi, dan terisolasi per tenant (pondok pesantren).
 
 ```mermaid
 graph LR
@@ -196,7 +196,7 @@ graph LR
 
 | Lapisan Sistem | Teknologi / Library | Versi | Peran & Tanggung Jawab |
 |---|---|---|---|
-| **Frontend Web** | React.js | 19.x | Dashboard Admin, Yayasan, Kampus, SPV, Kopontren. |
+| **Frontend Web** | React.js | 19.x | Dashboard Admin, Yayasan, Pondok Pesantren, SPV, Kopontren. |
 | **Bundler & Build** | Vite | 6.x | Fast HMR & optimized production build. |
 | **Styling UI** | Tailwind CSS | 4.x | Utility-first CSS, responsive design modern. |
 | **UI Components** | Lucide React, Recharts | Latest | Iconography & grafik statistik analitik. |
@@ -220,7 +220,7 @@ graph LR
 ## 5. SPESIFIKASI ALUR KERJA UTAMA (CORE WORKFLOWS)
 
 ### 5.1. Alur Pendaftaran & Validasi Nomor Wali Santri
-Setiap santri berhak memiliki maksimal **10 nomor kontak wali santri terdaftar**. Nomor kontak hanya dapat ditambahkan oleh Kasir Kopontren atau Supervisor Kampus.
+Setiap santri berhak memiliki maksimal **10 nomor kontak wali santri terdaftar**. Nomor kontak hanya dapat ditambahkan oleh Kasir Kopontren atau Supervisor Pondok.
 
 ```mermaid
 sequenceDiagram
@@ -251,11 +251,11 @@ sequenceDiagram
 ### 5.2. Alur Pembelian & Pencetakan Voucher di Kopontren
 1. Santri mendatangi kasir Kopontren untuk membeli paket bicara (contoh: *Paket Kangen 12 Menit — Rp 10.000*).
 2. Kasir mencari santri berdasarkan NIS atau nama. Sistem menampilkan sisa kuota aktif santri saat ini.
-3. Kasir memilih paket yang tersedia khusus untuk kampus santri tersebut (tanpa tercampur paket kampus lain).
+3. Kasir memilih paket yang tersedia khusus untuk pondok pesantren santri tersebut (tanpa tercampur paket pondok lain).
 4. Kasir menerima pembayaran (Tunai) dan menekan tombol **"Simpan & Cetak Struk"**.
 5. Backend membuat transaksi (`CanteenTransaction`), mengunci kuota durasi ke tabel `Voucher` dengan masa berlaku default 7 hari, dan mengembalikan **Kode Voucher Unik 5 Karakter** (misal: `G7T29`).
 6. Printer thermal kasir mencetak struk fisik berisi:
-   - Nama Pesantren & Kampus
+   - Nama Yayasan & Pondok Pesantren
    - Nomor Invoice Transaksi
    - Nama Santri & NIS
    - Nama Paket & Durasi Menit
@@ -306,7 +306,7 @@ sequenceDiagram
 2. **Perekaman Egress:** Selama panggilan berlangsung, LiveKit Egress merekam aliran audio/video dan mengunggahnya langsung ke bucket MinIO `pascall-recordings`.
 3. **Trigger Antrean STT AI:** Setelah rekaman selesai, record disimpan di database dan dimasukkan ke antrean BullMQ `transcription-queue`.
 4. **Transkripsi Otomatis (Whisper AI):** Worker memproses berkas audio dan menghasilkan naskah percakapan lengkap yang disimpan ke kolom `transcriptText` pada tabel `Recording`.
-5. **Akses Pengawasan:** Pimpinan Kampus dan Supervisor dapat membuka riwayat rekaman kapan saja, memutar pemutar audio/video presigned, dan membaca transkrip teks percakapan.
+5. **Akses Pengawasan:** Pimpinan Pondok dan Supervisor dapat membuka riwayat rekaman kapan saja, memutar pemutar audio/video presigned, dan membaca transkrip teks percakapan.
 
 ---
 
@@ -318,7 +318,7 @@ Berikut adalah definisi model data utama pada berkas `schema.prisma` yang telah 
 enum Role {
   SUPERADMIN       // Pengelola Tertinggi Platform SapaKita
   KANWIL_ADMIN     // Admin Yayasan / Pengurus Pusat
-  BRANCH_ADMIN     // Pimpinan Kampus / Kepala Pondok
+  BRANCH_ADMIN     // Pimpinan Pondok / Kepala Pondok
   SUPERVISOR       // Pengurus Kesantrian / Keamanan Pondok
   CANTEEN_STAFF    // Petugas Kasir Koperasi Pondok Pesantren (Kopontren)
   INMATE           // Santri / Santriwati (Pengguna Kiosk Bilik)
@@ -362,8 +362,8 @@ model Kanwil {
   id        String   @id @default(uuid())
   code      String   @unique
   name      String   @unique // Contoh: "Yayasan Pondok Pesantren Modern Darussalam"
-  region    String
-  provinces String[] @default([])
+  region    String   @default("Nasional") // Yayasan tidak terikat wilayah; lokasi ada di Branch
+  provinces String[] @default([])         // Opsional: provinsi operasional yayasan
   status    String   @default("Aktif")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -372,11 +372,11 @@ model Kanwil {
   users     User[]
 }
 
-// Entitas Kampus / Komplek Pondok (sebelumnya Lapas/Branch)
+// Entitas Pondok Pesantren (sebelumnya Lapas/Branch)
 model Branch {
   id                      String   @id @default(uuid())
   kanwilId                String?
-  name                    String   // Contoh: "Pesantren Darussalam - Kampus Putri"
+  name                    String   // Contoh: "Ponpes Darussalam Putri"
   province                String?
   location                String?
   address                 String?
@@ -397,7 +397,7 @@ model Branch {
 // Akun Pengguna & Profil Santri
 model User {
   id           String           @id @default(uuid())
-  branchId     String?          // Relasi ke Kampus Pondok
+  branchId     String?          // Relasi ke Pondok Pesantren
   kanwilId     String?          // Relasi ke Yayasan
   role         Role             @default(FAMILY)
   identifier   String?          @unique // NIS (Nomor Induk Santri) untuk santri, atau Email untuk admin
@@ -440,10 +440,10 @@ model Contact {
   @@unique([inmateId, phone])
 }
 
-// Paket Voucher yang dibuat SPV per Kampus
+// Paket Voucher yang dibuat SPV per Pondok Pesantren
 model Package {
   id        String   @id @default(uuid())
-  branchId  String?  // Wajib terikat ke Kampus tertentu
+  branchId  String?  // Wajib terikat ke Pondok Pesantren tertentu
   name      String   // Contoh: "Paket Kangen Santri (12 Menit)"
   category  String   @default("telepon") // telepon / video
   duration  Int      // Durasi bicara dalam menit
@@ -460,7 +460,7 @@ model Voucher {
   id               String        @id @default(uuid())
   code             String        @unique // 5 Karakter Unik (misal: "X9B21")
   inmateId         String        // Santri pemilik
-  branchId         String        // Kampus asal
+  branchId         String        // Pondok Pesantren asal
   packageId        String
   callType         CallType      // AUDIO atau VIDEO
   initialMinutes   Int           // Kuota awal menit
@@ -542,14 +542,14 @@ model WartelBooth {
 ## 7. DAFTAR SPESIFIKASI ENDPOINT API UTAMA (API REFERENCE)
 
 ### 7.1. Modul Autentikasi (`/api/auth`)
-* `POST /api/auth/login`: Login staf dashboard (Superadmin, Yayasan, Pimpinan Kampus, SPV, Kasir Kopontren). Mengembalikan JWT token dan data profil pengguna.
+* `POST /api/auth/login`: Login staf dashboard (Superadmin, Yayasan, Pimpinan Pondok, SPV, Kasir Kopontren). Mengembalikan JWT token dan data profil pengguna.
 * `POST /api/auth/login-kiosk`: Login bilik wartel santri khusus aplikasi tablet. Menerima payload `{ identifier: string (NIS), pin: string (6 digit) }`.
 * `GET /api/auth/me`: Mengambil data sesi pengguna aktif yang terotentikasi.
 * `POST /api/auth/change-password`: Penggantian password akun staf.
 
 ### 7.2. Modul Santri (`/api/inmates`)
 * `GET /api/inmates`: Mengambil daftar santri (dengan filter `branchId`, `search`, `commStatus`, paginasi `page` & `limit`).
-* `POST /api/inmates`: Mendaftarkan santri baru secara manual oleh Supervisor Kampus.
+* `POST /api/inmates`: Mendaftarkan santri baru secara manual oleh Supervisor Pondok.
 * `POST /api/inmates/import`: Import massal data santri via berkas Excel (`.xlsx` / `.csv`) dengan validasi NIS ganda otomatis.
 * `GET /api/inmates/:id`: Mengambil detail data santri, asrama, kamar, dan riwayat voucher aktif.
 * `PATCH /api/inmates/:id`: Memperbarui data identitas santri.
@@ -562,7 +562,7 @@ model WartelBooth {
 * `DELETE /api/contacts/:id`: Menghapus kontak wali santri dari whitelist santri.
 
 ### 7.4. Modul Kasir Kopontren (`/api/canteen`)
-* `GET /api/canteen/packages`: Mengambil daftar paket komunikasi yang aktif khusus kampus santri tersebut.
+* `GET /api/canteen/packages`: Mengambil daftar paket komunikasi yang aktif khusus pondok pesantren santri tersebut.
 * `POST /api/canteen/transactions`: Menyimpan transaksi pembelian voucher santri (menghasilkan kode voucher unik 5 karakter).
 * `GET /api/canteen/transactions`: Riwayat transaksi penjualan voucher di kasir kopontren.
 * `GET /api/canteen/billing/summary`: Mengambil ringkasan total tagihan pascabayar kopontren bulan berjalan berdasarkan total detik dari voucher yang dibeli santri.
@@ -571,7 +571,7 @@ model WartelBooth {
 * `POST /api/calls/lookup`: Gating awal saat santri memasukkan/memilih nomor di bilik. Memeriksa keberadaan kontak di whitelist, status aktif santri, voucher aktif, dan mendeteksi rute kanal (`WHATSAPP` atau `GSM`).
 * `POST /api/call/initiate`: Menginisiasi panggilan bilik santri. Jika WhatsApp, membuat room LiveKit dan mengirim pesan chat resmi ke WhatsApp wali santri. Jika GSM, memicu dialler SIP Trunk.
 * `POST /api/call/end`: Mengakhiri panggilan secara normal oleh santri atau wali santri.
-* `GET /api/calls`: Riwayat panggilan komprehensif dengan filter tanggal, kampus, jenis panggilan (Audio/Video), dan kanal (Web/GSM).
+* `GET /api/calls`: Riwayat panggilan komprehensif dengan filter tanggal, pondok pesantren, jenis panggilan (Audio/Video), dan kanal (Web/GSM).
 * `GET /api/calls/channel-summary`: Endpoint agregasi performa tinggi untuk kartu ringkasan total detik Web vs total detik GSM tanpa dibatasi paginasi tabel.
 
 ### 7.6. Modul Rekaman & Transkrip AI (`/api/recordings`)
@@ -579,22 +579,22 @@ model WartelBooth {
 * `GET /api/recordings/stream/:id`: Mendapatkan presigned URL aman untuk memutar audio/video dari MinIO S3.
 * `GET /api/recordings/:id/transcript`: Mengambil teks transkrip percakapan hasil Speech-to-Text Whisper AI.
 
-### 7.7. Modul Kampus & Yayasan (`/api/branches` & `/api/kanwil`)
+### 7.7. Modul Pondok Pesantren & Yayasan (`/api/branches` & `/api/kanwil`)
 * `GET /api/kanwil`: Mengambil daftar yayasan pesantren naungan.
-* `POST /api/kanwil`: Mendaftarkan yayasan baru oleh Superadmin.
-* `GET /api/branches`: Mengambil daftar kampus pesantren (mendukung filter `kanwilId`).
-* `POST /api/branches`: Mendaftarkan kampus pondok baru lengkap dengan konfigurasi persentase bagi hasil platform.
+* `POST /api/kanwil`: Mendaftarkan yayasan baru oleh Superadmin. Field `provinces` opsional; jika kosong, `region` diisi `"Nasional"`.
+* `GET /api/branches`: Mengambil daftar pondok pesantren (mendukung filter `kanwilId`).
+* `POST /api/branches`: Mendaftarkan pondok pesantren baru lengkap dengan konfigurasi persentase bagi hasil platform.
 
 ### 7.8. Modul Pemantauan CCTV (`/api/cctv`)
-* `GET /api/cctv/streams`: Mengambil daftar kamera CCTV aktif di bilik telepon dan area antrean santri per kampus pondok.
+* `GET /api/cctv/streams`: Mengambil daftar kamera CCTV aktif di bilik telepon dan area antrean santri per pondok pesantren.
 * `GET /api/cctv/recordings`: Mengambil daftar potongan arsip rekaman video keamanan berdasarkan tanggal dan bilik.
 
 ---
 
 ## 8. ATURAN BISNIS KRUSIAL (CRITICAL BUSINESS RULES)
 
-1. **Isolasi Paket Kampus yang Ketat (No Global Fallback):**
-   - Kasir Kopontren **HANYA** diizinkan menjual paket voucher yang memiliki `branchId` sama persis dengan kampus tempat kasir bertugas.
+1. **Isolasi Paket Pondok yang Ketat (No Global Fallback):**
+   - Kasir Kopontren **HANYA** diizinkan menjual paket voucher yang memiliki `branchId` sama persis dengan pondok pesantren tempat kasir bertugas.
    - Paket bawaan global (`branchId: null`) dilarang keras muncul di kasir kopontren agar tidak terjadi kekeliruan penetapan harga antar-pesantren. Jika Supervisor belum membuat paket, daftar paket kopontren harus tampil kosong.
 2. **Whitelist Kontak Tertutup (Closed Loop Calling):**
    - Santri hanya dapat menghubungi nomor wali santri yang berstatus `APPROVED` dan terdaftar di whitelist miliknya (maksimal 10 nomor).
@@ -625,6 +625,6 @@ model WartelBooth {
 
 Bagi tim rekayasa perangkat lunak dan agen AI yang melanjutkan implementasi kode dari repositori eksisting, langkah refactoring yang harus dijalankan adalah:
 1. **Pembersihan Modul Inkopasindo:** Hapus rute `/inkopasindo`, file view terkait inkopasindo di frontend, dan enum `Role.INKOPASINDO` di Prisma.
-2. **Penggantian Istilah Tampilan (Frontend):** Ganti seluruh label teks UI dari *"WBP/Warga Binaan"* menjadi *"Santri/Santriwati"*, *"NIP/No Registrasi"* menjadi *"NIS"*, *"Keluarga"* menjadi *"Wali Santri"*, *"Kantin"* menjadi *"Kopontren"*, *"Lapas/UPT"* menjadi *"Kampus/Pesantren"*, dan *"Kanwil"* menjadi *"Yayasan"*.
+2. **Penggantian Istilah Tampilan (Frontend):** Ganti seluruh label teks UI dari *"WBP/Warga Binaan"* menjadi *"Santri/Santriwati"*, *"NIP/No Registrasi"* menjadi *"NIS"*, *"Keluarga"* menjadi *"Wali Santri"*, *"Kantin"* menjadi *"Kopontren"*, *"Lapas/UPT"* menjadi *"Pondok Pesantren"*, dan *"Kanwil"* menjadi *"Yayasan"*.
 3. **Pengaturan Token Gateway WhatsApp Fonnte:** Pastikan variabel lingkungan `FONNTE_TOKEN` terisi token aktif di file `.env` dan status perangkat di dashboard Fonnte berada dalam kondisi **Connected** agar validasi WhatsApp dan pengiriman link video call ke orang tua berjalan mulus.
 4. **Branding & Tema Visual:** Ubah logo, favicon, judul dokumen, dan tema visual menjadi identitas resmi **SapaKita** bernuansa Islami edukatif yang sejuk (hijau toska, biru langit, dan putih bersih sesuai panduan desain grafis).
