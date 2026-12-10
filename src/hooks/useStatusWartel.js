@@ -178,7 +178,7 @@ export function useStatusWartel({ enableTicker = false } = {}) {
       }
     };
 
-    window.addEventListener('pascall_wartel_booths_updated', handleCustomBoothsUpdated);
+    window.addEventListener('sapakita_wartel_booths_updated', handleCustomBoothsUpdated);
     window.addEventListener('storage', handleStorageBoothsUpdated);
 
     // Ketika listener pertama terdaftar, jalankan fetching awal & polling
@@ -208,7 +208,7 @@ export function useStatusWartel({ enableTicker = false } = {}) {
     }
 
     return () => {
-      window.removeEventListener('pascall_wartel_booths_updated', handleCustomBoothsUpdated);
+      window.removeEventListener('sapakita_wartel_booths_updated', handleCustomBoothsUpdated);
       window.removeEventListener('storage', handleStorageBoothsUpdated);
       listeners.delete(handleStateChange);
       if (ticker) {

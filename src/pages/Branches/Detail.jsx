@@ -22,10 +22,11 @@ import {
   Receipt
 } from 'lucide-react';
 import { getBranchById, updateBranchStatus } from '../../services/branchService';
+import { getAllYayasansForSuperadmin } from '../../services/yayasanService';
 import { getUsers, resetUserPassword } from '../../services/userService';
 import { getCallHistory } from '../../services/callService';
 import { getBalanceTransactions } from '../../services/balanceService';
-import { apiFetch, logout } from '../../services/api';
+import { logout } from '../../services/api';
 
 const Detail = () => {
   const { id } = useParams();
@@ -55,10 +56,10 @@ const Detail = () => {
       const b = await getBranchById(id);
       if (b && !b.Yayasan && !b.YayasanName) {
         try {
-          const kRes = await apiFetch('/api/kanwil');
-          const Yayasans = kRes?.data || [];
-          for (const k of Yayasans) {
-            if (Array.isArray(k.branches) && k.branches.some((br) => (br.id || br) === b.id || (br.name && br.name === b.name))) {
+          const Yayasans = await getAllYayasansForSuperadmin();
+          for (const k of (Yayasans || [])) {
+            const linked = k.branches || k.assignedUpts || [];
+            if (Array.isArray(linked) && linked.some((br) => String(br.id || br) === String(b.id) || (br.name && br.name === b.name))) {
               b.Yayasan = k;
               b.YayasanName = k.name;
               break;

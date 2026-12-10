@@ -65,7 +65,7 @@ export default function FilterPeriode({
             onClick={() => onUbahPeriode(item.id)}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
               periode === item.id
-                ? 'bg-[#1565C0] text-white shadow-xs'
+                ? 'bg-[#0D7A73] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
@@ -88,12 +88,12 @@ export default function FilterPeriode({
                 type="date"
                 value={formatInputDate(tanggal)}
                 onChange={handleDateChange}
-                className="pl-3 pr-2 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1565C0] focus:ring-1 focus:ring-blue-500"
+                className="pl-3 pr-2 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#0D7A73] focus:ring-1 focus:ring-[#0D7A73]/20"
               />
             </div>
             <button
               onClick={setHariIni}
-              className="px-2.5 py-1.5 text-xs font-semibold text-[#1565C0] bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer"
+              className="px-2.5 py-1.5 text-xs font-semibold text-[#0D7A73] bg-teal-50 hover:bg-teal-100 rounded-lg transition cursor-pointer"
             >
               Hari Ini
             </button>
@@ -106,7 +106,7 @@ export default function FilterPeriode({
               type="month"
               value={formatInputMonth(tanggal)}
               onChange={handleMonthChange}
-              className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1565C0] focus:ring-1 focus:ring-blue-500"
+              className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#0D7A73] focus:ring-1 focus:ring-[#0D7A73]/20"
             />
           </div>
         )}
@@ -116,7 +116,7 @@ export default function FilterPeriode({
             <select
               value={currentYear}
               onChange={handleYearChange}
-              className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1565C0] focus:ring-1 focus:ring-blue-500"
+              className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#0D7A73] focus:ring-1 focus:ring-[#0D7A73]/20"
             >
               {[2024, 2025, 2026, 2027, 2028].map((y) => (
                 <option key={y} value={y}>

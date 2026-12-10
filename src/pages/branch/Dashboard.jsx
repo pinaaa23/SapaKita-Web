@@ -42,8 +42,8 @@ const Dashboard = () => {
   const effectiveIsSupervisor = Boolean(
     isSupervisor || 
     role === 'supervisor' || 
-    localStorage.getItem('role')?.toLowerCase().includes('spv') || 
-    localStorage.getItem('role')?.toLowerCase().includes('supervisor')
+    localStorage.getItem('sapakita_role')?.toLowerCase().includes('spv') || 
+    localStorage.getItem('sapakita_role')?.toLowerCase().includes('supervisor')
   );
 
   const effectiveCanViewRecordings = Boolean(

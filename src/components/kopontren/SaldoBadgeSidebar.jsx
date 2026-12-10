@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Clock, ChevronRight, AlertTriangle } from 'lucide-react';
 import {
@@ -50,12 +50,12 @@ export default function SaldoBadgeSidebar({ isDarkTheme = false }) {
               <span className="text-xs font-bold leading-tight block truncate text-white">
                 Pascabayar (Unlimited)
               </span>
-              <span className="text-[10px] text-blue-200 font-medium block truncate">
+              <span className="text-[10px] text-teal-100 font-medium block truncate">
                 Tagihan di awal bulan
               </span>
             </div>
           </div>
-          <ChevronRight className="w-3.5 h-3.5 text-blue-200 group-hover:text-white transition-colors shrink-0" />
+          <ChevronRight className="w-3.5 h-3.5 text-teal-200 group-hover:text-white transition-colors shrink-0" />
         </div>
       </NavLink>
     );
@@ -67,18 +67,18 @@ export default function SaldoBadgeSidebar({ isDarkTheme = false }) {
       className={({ isActive }) =>
         `block p-2.5 rounded-xl border transition-all duration-150 group ${
           isActive
-            ? 'bg-[#E3F2FD] border-blue-200 shadow-2xs'
-            : 'bg-blue-50/70 hover:bg-blue-50 border-blue-200/80 hover:border-blue-300'
+            ? 'bg-teal-50 border-teal-200 shadow-2xs'
+            : 'bg-teal-50/70 hover:bg-teal-50 border-teal-200/80 hover:border-teal-300'
         }`
       }
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="w-6 h-6 rounded-lg bg-teal-100 text-[#0D7A73] flex items-center justify-center shrink-0">
             <Clock className="w-3.5 h-3.5" />
           </div>
           <div className="truncate">
-            <span className="text-xs font-bold leading-tight block truncate text-blue-900">
+            <span className="text-xs font-bold leading-tight block truncate text-[#0A5A55]">
               Pascabayar (Unlimited)
             </span>
             <span className="text-[10px] font-medium block leading-none mt-0.5 text-slate-500">

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Copy, Check, Printer, ArrowRight, FileX, AlertCircle, ShoppingBag, History } from 'lucide-react';
 import { getTransaksiById } from '../../services/kopontren/KopontrenService';
@@ -105,11 +105,11 @@ export default function VoucherPage() {
         {/* TAMPILAN KHUSUS LAYAR (WEB) - warna gradien biru modern */}
         <div className="voucher-screen-view print:hidden">
           {/* Bagian Atas: Gradien Biru dengan Kode Voucher Sangat Besar (1 Baris) */}
-          <div className="bg-gradient-to-br from-[#0B3D91] via-[#1565C0] to-[#072B69] text-white p-4 sm:p-5 text-center relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#0A5A55] via-[#0D7A73] to-[#14968C] text-white p-4 sm:p-5 text-center relative overflow-hidden">
             <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-white/10 rounded-full blur-xl pointer-events-none" />
             <div className="absolute -left-6 -top-6 w-24 h-24 bg-white/10 rounded-full blur-xl pointer-events-none" />
 
-            <span className="inline-block text-[10px] uppercase font-bold tracking-widest text-blue-200 mb-1 px-3 py-0.5 bg-white/10 rounded-full">
+            <span className="inline-block text-[10px] uppercase font-bold tracking-widest text-teal-200 mb-1 px-3 py-0.5 bg-white/10 rounded-full">
               KODE VOUCHER
             </span>
 
@@ -132,7 +132,7 @@ export default function VoucherPage() {
               )}
             </div>
 
-            <p className="text-[10px] text-blue-100/90">
+            <p className="text-[10px] text-teal-100/90">
               {isVoucherAvailable
                 ? 'Gunakan kode ini pada bilik KBU Sadewa. Kode berlaku selama 1 hari selama kuota paket masih tersedia.'
                 : 'Transaksi berhasil tercatat, namun kode voucher belum diterbitkan'}

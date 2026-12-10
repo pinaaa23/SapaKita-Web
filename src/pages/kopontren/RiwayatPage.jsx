@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { History, RefreshCw } from 'lucide-react';
 import FilterPeriode from '../../components/kopontren/FilterPeriode';
 import KartuRingkasan from '../../components/kopontren/KartuRingkasan';
@@ -138,25 +138,26 @@ export default function RiwayatPage() {
     };
 
     const handleStorageEvent = (e) => {
-      // Hanya refetch jika key storage berkaitan dengan Kopontren
+      // Hanya refetch jika key storage berkaitan dengan Kopontren SapaKita
       if (
         e &&
         e.key &&
-        (e.key.includes('canteen') || e.key.includes('pascall_canteen') || e.key.includes('billing'))
+        e.key.startsWith('sapakita_') &&
+        (e.key.includes('canteen') || e.key.includes('billing'))
       ) {
         handleCanteenEvent();
       }
     };
 
     window.addEventListener('canteen_transaction_saved', handleCanteenEvent);
-    window.addEventListener('pascall_billing_updated', handleCanteenEvent);
+    window.addEventListener('sapakita_billing_updated', handleCanteenEvent);
     window.addEventListener('canteen_topup_changed', handleCanteenEvent);
     window.addEventListener('storage', handleStorageEvent);
 
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       window.removeEventListener('canteen_transaction_saved', handleCanteenEvent);
-      window.removeEventListener('pascall_billing_updated', handleCanteenEvent);
+      window.removeEventListener('sapakita_billing_updated', handleCanteenEvent);
       window.removeEventListener('canteen_topup_changed', handleCanteenEvent);
       window.removeEventListener('storage', handleStorageEvent);
     };
@@ -193,10 +194,10 @@ export default function RiwayatPage() {
             type="button"
             onClick={handleManualRefresh}
             disabled={isLoading}
-            className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-blue-600 shadow-2xs transition active:scale-95 cursor-pointer disabled:opacity-60"
+            className="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-[#0D7A73] shadow-2xs transition active:scale-95 cursor-pointer disabled:opacity-60"
             title="Segarkan data riwayat"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#0D7A73]' : ''}`} />
           </button>
         </div>
       </div>

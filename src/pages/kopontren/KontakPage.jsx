@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { 
   Users, 
   Search, 
@@ -42,7 +42,7 @@ export default function KontakPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
-    relationship: 'Istri',
+    relationship: 'Ayah',
     phone: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -183,7 +183,7 @@ export default function KontakPage() {
     setFormError('');
     setFormData({
       name: '',
-      relationship: 'Istri',
+      relationship: 'Ayah',
       phone: '',
     });
     setIsModalOpen(true);
@@ -321,8 +321,8 @@ export default function KontakPage() {
           {/* Header Card Pilih Santri */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
-                <Users className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-2xl bg-teal-50 text-[#0D7A73] flex items-center justify-center font-bold shrink-0">
+                <Users className="w-5 h-5 text-[#0D7A73]" />
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-black text-slate-900">
@@ -342,10 +342,10 @@ export default function KontakPage() {
                 type="button"
                 onClick={() => fetchInmates(searchInmateQuery)}
                 disabled={isLoadingInmates}
-                className="p-2 text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded-xl transition cursor-pointer disabled:opacity-50"
+                className="p-2 text-slate-500 hover:text-[#0D7A73] hover:bg-slate-100 rounded-xl transition cursor-pointer disabled:opacity-50"
                 title="Segarkan daftar Santri"
               >
-                <RefreshCw className={`w-4 h-4 ${isLoadingInmates ? 'animate-spin text-blue-600' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${isLoadingInmates ? 'animate-spin text-[#0D7A73]' : ''}`} />
               </button>
             </div>
           </div>
@@ -358,7 +358,7 @@ export default function KontakPage() {
               value={searchInmateQuery}
               onChange={(e) => setSearchInmateQuery(e.target.value)}
               placeholder="Cari NIS, nomor registrasi, nama Santri, atau blok/kamar..."
-              className="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+              className="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] focus:bg-white transition"
             />
             {searchInmateQuery && (
               <button
@@ -375,7 +375,7 @@ export default function KontakPage() {
           {/* Grid Kartu Santri */}
           {isLoadingInmates ? (
             <div className="text-center py-16 text-slate-400 text-xs font-medium space-y-2">
-              <RefreshCw className="w-6 h-6 mx-auto animate-spin text-blue-500" />
+              <RefreshCw className="w-6 h-6 mx-auto animate-spin text-[#0D7A73]" />
               <p>Memuat daftar santri...</p>
             </div>
           ) : inmates.length === 0 ? (
@@ -393,7 +393,7 @@ export default function KontakPage() {
                 <button
                   type="button"
                   onClick={() => setSearchInmateQuery('')}
-                  className="mt-3 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                  className="mt-3 text-xs font-bold text-[#0D7A73] hover:underline cursor-pointer"
                 >
                   Reset Pencarian
                 </button>
@@ -411,14 +411,14 @@ export default function KontakPage() {
                     key={inmate.id}
                     type="button"
                     onClick={() => handleSelectInmate(inmate)}
-                    className="text-left p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-blue-50/30 hover:border-blue-400 hover:shadow-sm transition-all duration-200 flex flex-col justify-between gap-3.5 group cursor-pointer"
+                    className="text-left p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-teal-50/30 hover:border-teal-400 hover:shadow-sm transition-all duration-200 flex flex-col justify-between gap-3.5 group cursor-pointer"
                   >
                     <div className="flex items-start gap-3.5">
-                      <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center font-black text-sm shrink-0 transition-colors shadow-2xs">
+                      <div className="w-11 h-11 rounded-xl bg-teal-50 text-[#0D7A73] group-hover:bg-[#0D7A73] group-hover:text-white flex items-center justify-center font-black text-sm shrink-0 transition-colors shadow-2xs">
                         {initial}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="font-extrabold text-sm text-slate-900 group-hover:text-blue-700 truncate transition-colors">
+                        <div className="font-extrabold text-sm text-slate-900 group-hover:text-[#0D7A73] truncate transition-colors">
                           {inmate.name}
                         </div>
                         <div className="flex items-center gap-1.5 mt-1">
@@ -439,7 +439,7 @@ export default function KontakPage() {
                       <span className="text-[11px] font-semibold text-slate-500">
                         {familyCount > 0 ? `${familyCount} Nomor Terdaftar` : 'Belum Ada Kontak'}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0D7A73] group-hover:translate-x-0.5 transition-transform">
                         <span>Kelola Kontak</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
@@ -460,7 +460,7 @@ export default function KontakPage() {
               onClick={() => setSelectedInmate(null)}
               className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-bold text-slate-700 shadow-2xs hover:shadow-xs transition active:scale-95 cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4 text-blue-600" />
+              <ArrowLeft className="w-4 h-4 text-[#0D7A73]" />
               <span>Kembali ke Pilih santri</span>
             </button>
             <span className="text-xs text-slate-500 font-medium hidden sm:inline">
@@ -473,12 +473,12 @@ export default function KontakPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               {/* Info santri */}
               <div className="flex items-center gap-4">
-                <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xl flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+                <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#0D7A73] to-[#14968C] text-white font-black text-xl flex items-center justify-center shadow-md shadow-teal-500/20 shrink-0">
                   {selectedInmate.name ? selectedInmate.name.charAt(0).toUpperCase() : 'W'}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200/60 uppercase tracking-wider">
+                    <span className="text-[10px] font-bold text-[#0D7A73] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/60 uppercase tracking-wider">
                       santri Terpilih
                     </span>
                     {selectedInmate.branchName && (
@@ -516,7 +516,7 @@ export default function KontakPage() {
                   className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition-all duration-150 cursor-pointer ${
                     contacts.length >= 10
                       ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
-                      : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20 hover:shadow-md active:scale-95'
+                      : 'bg-[#0D7A73] hover:bg-[#0A5A55] text-white shadow-teal-500/20 hover:shadow-md active:scale-95'
                   }`}
                 >
                   <Plus className="w-4 h-4" />
@@ -593,7 +593,7 @@ export default function KontakPage() {
                       value={searchContactQuery}
                       onChange={(e) => setSearchContactQuery(e.target.value)}
                       placeholder="Filter kontak..."
-                      className="pl-7 pr-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="pl-7 pr-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0D7A73]"
                     />
                   </div>
                 )}
@@ -601,23 +601,23 @@ export default function KontakPage() {
                 <button
                   type="button"
                   onClick={() => fetchContactsForInmate(selectedInmate)}
-                  className="p-2 text-slate-500 hover:text-blue-600 hover:bg-white rounded-xl border border-transparent hover:border-slate-200 transition cursor-pointer"
+                  className="p-2 text-slate-500 hover:text-[#0D7A73] hover:bg-white rounded-xl border border-transparent hover:border-slate-200 transition cursor-pointer"
                   title="Segarkan data kontak"
                 >
-                  <RefreshCw className={`w-4 h-4 ${isLoadingContacts ? 'animate-spin text-blue-600' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 ${isLoadingContacts ? 'animate-spin text-[#0D7A73]' : ''}`} />
                 </button>
               </div>
             </div>
 
             {isLoadingContacts ? (
               <div className="text-center py-14 text-slate-400 text-xs font-medium space-y-2">
-                <RefreshCw className="w-6 h-6 mx-auto animate-spin text-blue-500" />
+                <RefreshCw className="w-6 h-6 mx-auto animate-spin text-[#0D7A73]" />
                 <p>Memuat kontak keluarga...</p>
               </div>
             ) : contacts.length === 0 ? (
               /* Empty state kontak belum ada */
               <div className="text-center py-14 px-4">
-                <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-xs">
+                <div className="w-14 h-14 bg-teal-50 text-[#0D7A73] rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-xs">
                   <Users className="w-7 h-7" />
                 </div>
                 <div className="font-extrabold text-sm text-slate-800">
@@ -629,7 +629,7 @@ export default function KontakPage() {
                 <button
                   type="button"
                   onClick={handleOpenAddModal}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0D7A73] hover:bg-[#0A5A55] text-white rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Kontak Keluarga Sekarang</span>
@@ -689,7 +689,7 @@ export default function KontakPage() {
                               <button
                                 type="button"
                                 onClick={() => handleCopyPhone(c.id, c.phone)}
-                                className="p-1 text-slate-400 hover:text-blue-600 rounded hover:bg-slate-100 transition cursor-pointer"
+                                className="p-1 text-slate-400 hover:text-[#0D7A73] rounded hover:bg-slate-100 transition cursor-pointer"
                                 title="Salin nomor"
                               >
                                 {copiedId === c.id ? (
@@ -709,8 +709,8 @@ export default function KontakPage() {
                                 <span>WhatsApp (VC & Audio)</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                <Phone className="w-3.5 h-3.5 text-blue-600" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-[#0D7A73] border border-teal-200">
+                                <Phone className="w-3.5 h-3.5 text-[#0D7A73]" />
                                 <span>GSM Seluler (SIP Trunk)</span>
                               </span>
                             )}
@@ -757,7 +757,7 @@ export default function KontakPage() {
               <div>
                 <h3 className="font-black text-slate-900 text-base">Tambah Kontak Keluarga</h3>
                 <p className="text-slate-500 text-xs mt-0.5">
-                  Untuk Santri: <span className="font-bold text-blue-600">{selectedInmate?.name}</span> ({selectedInmate?.SantriRegNumber || selectedInmate?.identifier})
+                  Untuk Santri: <span className="font-bold text-[#0D7A73]">{selectedInmate?.name}</span> ({selectedInmate?.SantriRegNumber || selectedInmate?.identifier})
                 </p>
               </div>
               <button
@@ -778,7 +778,7 @@ export default function KontakPage() {
               )}
 
               {/* Info Kuota Saat Ini */}
-              <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/60 text-blue-800 text-[11px] flex items-center justify-between">
+              <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/60 text-[#0A5A55] text-[11px] flex items-center justify-between">
                 <span>Slot ke-{contacts.length + 1} dari 10 kontak diizinkan</span>
                 <span className="font-bold">Maks. 10</span>
               </div>
@@ -794,7 +794,7 @@ export default function KontakPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Contoh: Siti Rahmawati"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] focus:bg-white transition"
                 />
               </div>
 
@@ -806,15 +806,14 @@ export default function KontakPage() {
                 <select
                   value={formData.relationship}
                   onChange={(e) => setFormData({ ...formData, relationship: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] focus:bg-white transition cursor-pointer"
                 >
-                  <option value="Istri">Istri</option>
-                  <option value="Suami">Suami</option>
-                  <option value="Ibu Kandung">Ibu Kandung</option>
-                  <option value="Ayah Kandung">Ayah Kandung</option>
-                  <option value="Anak">Anak</option>
-                  <option value="Saudara Kandung">Saudara Kandung</option>
-                  <option value="Keluarga / Kerabat">Keluarga / Kerabat</option>
+                  <option value="Ayah">Ayah</option>
+                  <option value="Ibu">Ibu</option>
+                  <option value="Kakak">Kakak</option>
+                  <option value="Adik">Adik</option>
+                  <option value="Saudara">Saudara</option>
+                  <option value="Wali Santri">Wali Santri</option>
                 </select>
               </div>
 
@@ -829,7 +828,7 @@ export default function KontakPage() {
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="Contoh: 081234567890"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] focus:bg-white transition"
                 />
                 <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                   Sistem otomatis mendeteksi apakah nomor memiliki WhatsApp aktif untuk panggilan video dan suara Wartel.
@@ -848,7 +847,7 @@ export default function KontakPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-70 flex items-center gap-2"
+                  className="px-5 py-2.5 bg-[#0D7A73] hover:bg-[#0A5A55] text-white rounded-xl font-bold shadow-sm transition active:scale-95 cursor-pointer disabled:opacity-70 flex items-center gap-2"
                 >
                   {isSubmitting ? (
                     <>

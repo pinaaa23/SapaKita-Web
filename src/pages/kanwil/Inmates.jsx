@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { 
   Search, 
@@ -121,7 +121,7 @@ export default function YayasanInmates() {
       limit: 500,
     }).then((res) => {
       const allItems = res.items || [];
-      const headers = ['No', 'No. Registrasi / NIS', 'Nama Santri', 'Kampus Asal', 'Asrama / Kamar', 'Saldo (IDR)', 'Status Akun'];
+      const headers = ['No', 'No. Induk Santri (NIS)', 'Nama Santri', 'Pondok Pesantren', 'Asrama / Kamar', 'Saldo (IDR)', 'Status Akun'];
       const rows = allItems.map((w, idx) => [
         idx + 1,
         w.NIS || '-',
@@ -137,16 +137,16 @@ export default function YayasanInmates() {
 
       const filename = `Data_Santri_${YayasanName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
       const success = exportToPDF({
-        title: `DATA Santri PEMASYARAKATAN (Santri) - ${YayasanName.toUpperCase()}`,
-        subtitle: `Daftar Gabungan Santri Seluruh Kampus Pemasyarakatan Wilayah ${YayasanName}`,
+        title: `DATA SANTRI - ${YayasanName.toUpperCase()}`,
+        subtitle: `Daftar Gabungan Santri Seluruh Pondok Pesantren di Bawah Naungan ${YayasanName}`,
         filename,
         headers,
         rows,
         orientation: 'landscape',
         metadata: {
-          'Tingkat Wilayah': 'Yayasan Pesantren Pemasyarakatan',
+          'Tingkat': 'Yayasan Pesantren',
           'Nama Yayasan': YayasanName,
-          'Filter Kampus': branchFilter === 'All' ? 'Semua Kampus' : (branches.find(b => b.id === branchFilter)?.name || branchFilter),
+          'Filter Pondok': branchFilter === 'All' ? 'Semua Pondok' : (branches.find(b => b.id === branchFilter)?.name || branchFilter),
           'Status Filter': statusFilter === 'All' ? 'Semua Status' : statusFilter,
           'Tanggal Cetak': new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
         },
@@ -223,7 +223,7 @@ export default function YayasanInmates() {
               <Filter className="w-3 h-3 text-slate-400" /> Filter:
             </span>
 
-            {/* Dropdown Filter Kampus */}
+            {/* Dropdown Filter Pondok */}
             <div className="relative">
               <select 
                 value={branchFilter} 
@@ -233,11 +233,11 @@ export default function YayasanInmates() {
                 }}
                 className={`pl-3 pr-8 py-1.5 rounded-xl border text-xs font-semibold appearance-none transition-all ${
                   branchFilter !== 'All' 
-                    ? 'bg-blue-50/90 border-blue-200 text-primary font-bold shadow-2xs cursor-pointer' 
+                    ? 'bg-teal-50/90 border-teal-200 text-[#0D7A73] font-bold shadow-2xs cursor-pointer' 
                     : 'bg-white border-slate-200/80 text-slate-600 hover:bg-slate-50 cursor-pointer'
                 }`}
               >
-                <option value="All">Semua Kampus</option>
+                <option value="All">Semua Pondok</option>
                 {branches.map(b => (
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
@@ -285,7 +285,7 @@ export default function YayasanInmates() {
             <thead>
               <tr className="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap">
                 <th className="py-3.5 pl-5 pr-3 font-bold text-left w-[30%]">Nama Lengkap</th>
-                <th className="py-3.5 px-3 font-bold text-left w-[25%]">Kampus</th>
+                <th className="py-3.5 px-3 font-bold text-left w-[25%]">Pondok Pesantren</th>
                 <th className="py-3.5 px-3 font-bold text-left w-[18%]">Asrama / Kamar</th>
                 <th className="py-3.5 px-3 font-bold text-left w-[13%]">Tgl Terdaftar</th>
                 <th className="py-3.5 px-3 font-bold text-center w-[14%]">Status Akun</th>
@@ -469,11 +469,11 @@ export default function YayasanInmates() {
 
               <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                 <div>
-                  <p className="text-slate-400 font-medium">Kampus Asal</p>
+                  <p className="text-slate-400 font-medium">Pondok Pesantren</p>
                   <p className="font-semibold text-slate-700 mt-0.5">{selectedInmate.branchName}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 font-medium">Blok & Kamar</p>
+                  <p className="text-slate-400 font-medium">Asrama &amp; Kamar</p>
                   <p className="font-semibold text-slate-700 mt-0.5">{selectedInmate.block || '-'}</p>
                 </div>
               </div>

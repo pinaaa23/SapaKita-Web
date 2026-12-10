@@ -24,34 +24,52 @@ import {
   Receipt
 } from 'lucide-react';
 import { createBranch, buildCreateBranchPayload } from '../../services/branchService';
-import { getAllYayasansForSuperadmin } from '../../services/YayasanService';
+import { getAllYayasansForSuperadmin } from '../../services/yayasanService';
 import { logout } from '../../services/api';
 
 export const ADMIN_EMAIL_DOMAIN = 'sapakita.id';
 
 const generateAdminEmail = (name, location) => {
-  // Ambil teks sumber: utamakan lokasi jika ada, atau nama cabang
-  const rawText = (location && location.trim()) || (name && name.trim()) || '';
-  if (!rawText) return '';
+  const cleanName = (name && name.trim()) || '';
+  const cleanLocation = (location && location.trim()) || '';
+  if (!cleanName && !cleanLocation) return '';
 
-  // Filter kata-kata umum/formal agar format email ringkas, ramah pengguna, & mudah dihafal
-  const noiseWords = [
+  const nameNoiseWords = [
+    'pondok', 'pesantren', 'ponpes', 'pp', 'yayasan', 'komplek',
     'lembaga', 'pemasyarakatan', 'rumah', 'tahanan', 'negara',
-    'Pesantren', 'Pesantren', 'kelas', 'kls', 'khusus', 'narkotika', 'anak', 'wanita', 'pemuda',
+    'kelas', 'kls', 'khusus', 'narkotika', 'anak', 'wanita', 'pemuda',
     'iia', 'iib', 'iiia', 'iiib', 'i', 'ii', 'iii', 'iv', 'v'
   ];
+  const locNoiseWords = ['kota', 'kabupaten', 'kab', 'provinsi', 'prov'];
 
-  const words = rawText
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]+/g, ' ')
-    .split(/\s+/)
-    .filter(w => w && !noiseWords.includes(w));
+  const tokenize = (text, noise) => {
+    const raw = text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]+/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+    const filtered = raw.filter((w) => !noise.includes(w));
+    return filtered.length > 0 ? filtered : raw;
+  };
 
-  // Jika kata inti tersisa ada, pakai kata tersebut. Jika terfilter semua, pakai teks asli yang disanitasi
-  const coreSlug = (words.length > 0 ? words.join('-') : rawText.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
-    .replace(/^-+|-+$/g, '');
+  const locWords = cleanLocation ? tokenize(cleanLocation, locNoiseWords) : [];
+  let nameWords = cleanName ? tokenize(cleanName, nameNoiseWords) : [];
 
-  return coreSlug ? `pimpinan.${coreSlug}@${ADMIN_EMAIL_DOMAIN}` : '';
+  if (nameWords.length > 0 && locWords.length > 0) {
+    const withoutLoc = nameWords.filter((w) => !locWords.includes(w));
+    if (withoutLoc.length > 0) {
+      nameWords = withoutLoc;
+    }
+  }
+
+  const nameSlug = nameWords.join('-');
+  const locSlug = locWords.join('-');
+
+  if (nameSlug && locSlug && nameSlug !== locSlug) {
+    return `pimpinan.${nameSlug}.${locSlug}@${ADMIN_EMAIL_DOMAIN}`;
+  }
+  const singleSlug = nameSlug || locSlug;
+  return singleSlug ? `pimpinan.${singleSlug}@${ADMIN_EMAIL_DOMAIN}` : '';
 };
 
 const generateRandomPassword = () => {
@@ -230,6 +248,7 @@ const Create = () => {
     // Jika BE masih mewajibkan 4 field persen, kirim 0 untuk field yang tidak dipakai dan petakan porsi 2 pihak
     const payload = buildCreateBranchPayload({
       ...formData,
+      kanwilId: formData.YayasanId,
       shareKepalaUptPercent: 0,
       shareKoperasiPercent: pondokPercent,
       shareInkopasindoPercent: 0,

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { formatRupiah } from '../../utils/formatKopontren';
 import { TrendingUp, Receipt, Clock } from 'lucide-react';
 
@@ -35,7 +35,7 @@ export default function KartuRingkasan({ rekap, isLoading = false }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Total Detik Bulan Ini
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#0D7A73] flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -47,7 +47,7 @@ export default function KartuRingkasan({ rekap, isLoading = false }) {
           </div>
         </div>
         <div className="text-[11px] text-slate-500 font-medium mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#0D7A73] shrink-0" />
           <span className="truncate">
             ≈ {Math.floor(Number(totalDetikBulanIni || 0) / 60).toLocaleString('id-ID')} menit durasi voucher terjual
           </span>
@@ -61,7 +61,7 @@ export default function KartuRingkasan({ rekap, isLoading = false }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Jumlah Transaksi
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#0D7A73] flex items-center justify-center shrink-0">
               <Receipt className="w-4 h-4" />
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function KartuRingkasan({ rekap, isLoading = false }) {
           </div>
         </div>
         <div className="text-[11px] text-slate-500 font-medium mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#0D7A73] shrink-0" />
           <span className="truncate">Penjualan voucher berhasil dicatat</span>
         </div>
       </div>

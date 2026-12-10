@@ -191,7 +191,7 @@ export async function getCanteenBillingNational(month, year) {
 
   // Tambahkan juga dari cache kontrak Finance jika ada
   try {
-    const rawFinContracts = typeof window !== 'undefined' ? (localStorage.getItem('sapakita_finance_contracts_v2') || localStorage.getItem('pascall_finance_contracts_v1')) : null;
+    const rawFinContracts = typeof window !== 'undefined' ? localStorage.getItem('sapakita_finance_contracts_v2') : null;
     if (rawFinContracts) {
       const parsedFin = JSON.parse(rawFinContracts);
       if (Array.isArray(parsedFin)) {
@@ -1057,8 +1057,8 @@ export async function updateCanteenContract(branchId, payload) {
 
   // Trigger event pembaruan agar semua tampilan sinkron seketika
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('pascall_billing_updated'));
-    window.dispatchEvent(new CustomEvent('pascall_contract_changed', { detail: updated }));
+    window.dispatchEvent(new CustomEvent('sapakita_billing_updated'));
+    window.dispatchEvent(new CustomEvent('sapakita_contract_changed', { detail: updated }));
     window.dispatchEvent(new CustomEvent('finance_billing_updated'));
     window.dispatchEvent(new CustomEvent('canteen_topup_changed'));
     window.dispatchEvent(new Event('storage'));

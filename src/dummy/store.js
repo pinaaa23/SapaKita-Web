@@ -141,7 +141,7 @@ export const dummyStore = {
   // PACKAGES
   getPackages(branchId = null) {
     try {
-      const raw = localStorage.getItem('pascall_upt_packages_v7');
+      const raw = localStorage.getItem('sapakita_upt_packages_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {

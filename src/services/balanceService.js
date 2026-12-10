@@ -177,7 +177,7 @@ export const getBalanceTransactions = async ({
     try {
       // 1. Ambil data rekaman panggilan untuk memeriksa voucher terpakai (HANYA jika role memiliki hak akses rekaman)
       let recordingList = [];
-      const storedRole = localStorage.getItem('role') || localStorage.getItem('user_role');
+      const storedRole = localStorage.getItem('sapakita_role');
       const canAccessRecordings = storedRole && (
         storedRole.toLowerCase().includes('kepala') || 
         storedRole.toLowerCase().includes('branch') || 
@@ -294,6 +294,63 @@ export const getBalanceTransactions = async ({
   } catch (error) {
     if (error?.status === 401) {
       logout();
+    }
+    if (error?.isNetworkError || error?.status === 0) {
+      try {
+        const raw = localStorage.getItem('sapakita_canteen_local_transactions_v1');
+        let localList = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(localList)) localList = [];
+        let mapped = localList.map(mapBalanceTransaction).filter(Boolean);
+        if (branchId && branchId !== 'All' && branchId !== 'all') {
+          mapped = mapped.filter((t) => String(t.branchId || '').toLowerCase() === String(branchId).toLowerCase());
+        }
+        if (status && status !== 'All' && status !== 'all') {
+          mapped = mapped.filter((t) => t.status.toLowerCase() === status.toLowerCase());
+        }
+        if (search && search.trim()) {
+          const q = search.trim().toLowerCase();
+          mapped = mapped.filter(
+            (t) =>
+              (t.id || '').toLowerCase().includes(q) ||
+              (t.inmateName || '').toLowerCase().includes(q) ||
+              (t.inmateId || '').toLowerCase().includes(q) ||
+              (t.voucherCode || '').toLowerCase().includes(q) ||
+              (t.packageName || '').toLowerCase().includes(q)
+          );
+        }
+        const total = mapped.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const startIdx = (Number(page) - 1) * Number(limit);
+        const paginated = mapped.slice(startIdx, startIdx + Number(limit));
+        const totalOmzet = mapped.filter((t) => t.status === 'Berhasil').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+        return {
+          items: paginated,
+          total,
+          page: Number(page),
+          limit: Number(limit),
+          totalPages,
+          totalOmzet,
+          totalPemakaian: totalOmzet,
+          totalPanggilan: 0,
+          totalKantin: totalOmzet,
+          totalVoucherUsed: mapped.filter((t) => t.isVoucherUsed).length,
+          totalVoucherActive: mapped.filter((t) => !t.isVoucherUsed).length,
+        };
+      } catch {
+        return {
+          items: [],
+          total: 0,
+          page: Number(page),
+          limit: Number(limit),
+          totalPages: 1,
+          totalOmzet: 0,
+          totalPemakaian: 0,
+          totalPanggilan: 0,
+          totalKantin: 0,
+          totalVoucherUsed: 0,
+          totalVoucherActive: 0,
+        };
+      }
     }
     console.error('[BalanceService] Gagal memuat data transaksi dari BE:', error?.message || error);
     throw error;

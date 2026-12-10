@@ -204,7 +204,7 @@ export default function FinanceBilling() {
       let pendingFromLocalStorage = [];
       try {
         if (typeof window !== 'undefined') {
-          const rawLocal = localStorage.getItem('pascall_superadmin_canteen_history_v1');
+          const rawLocal = localStorage.getItem('sapakita_superadmin_canteen_history_v1');
           if (rawLocal) {
             const parsed = JSON.parse(rawLocal);
             if (Array.isArray(parsed)) {
@@ -336,13 +336,13 @@ export default function FinanceBilling() {
     const handleUpdate = () => loadData();
     window.addEventListener('canteen_topup_changed', handleUpdate);
     window.addEventListener('finance_billing_updated', handleUpdate);
-    window.addEventListener('pascall_billing_updated', handleUpdate);
+    window.addEventListener('sapakita_billing_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
 
     return () => {
       window.removeEventListener('canteen_topup_changed', handleUpdate);
       window.removeEventListener('finance_billing_updated', handleUpdate);
-      window.removeEventListener('pascall_billing_updated', handleUpdate);
+      window.removeEventListener('sapakita_billing_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
   }, [loadData]);

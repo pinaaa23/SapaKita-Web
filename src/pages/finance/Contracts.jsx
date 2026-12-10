@@ -111,9 +111,6 @@ export default function FinanceContracts() {
 
   const loadContracts = async () => {
     try {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('pascall_finance_contracts_v1');
-      }
       let list = await getFinanceContracts();
       // Sanitasi tambahan jika masih ada data legacy lapas/sragen/ungaran
       if (Array.isArray(list) && list.some(c => /lapas|rutan|pengayoman|sragen|ungaran|kantin lapas/i.test(c.branchName || '') || /lapas|rutan|pengayoman|sragen|ungaran|kantin lapas/i.test(c.canteenName || ''))) {

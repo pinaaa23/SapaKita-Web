@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Phone, CheckCircle2, PhoneCall, Wrench } from 'lucide-react';
 
 export default function RingkasanWartel({ summary }) {
@@ -14,7 +14,7 @@ export default function RingkasanWartel({ summary }) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Total Wartel
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#0D7A73] flex items-center justify-center shrink-0">
               <Phone className="w-4 h-4" />
             </div>
           </div>
@@ -26,7 +26,7 @@ export default function RingkasanWartel({ summary }) {
           </div>
         </div>
         <div className="text-[11px] text-slate-500 font-medium mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-blue-500" />
+          <span className="w-2 h-2 rounded-full bg-[#0D7A73]" />
           <span>Kapasitas bilik komunikasi aktif</span>
         </div>
       </div>

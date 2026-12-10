@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { login as loginApi, forgotPasswordApi, clearAuthSession } from '../services/api';
 import { authenticateLocalYayasan } from '../services/kanwilService';
+import { authenticateLocalPondok } from '../services/branchService';
+import { authenticateLocalStaff } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
 import bgImage from '../assets/Background_SapaKita.jpg';
 
@@ -82,9 +84,12 @@ export default function Login() {
           }
         }
       } catch (apiErr) {
-        // Backend belum tersedia: coba akun Admin Yayasan yang didaftarkan Superadmin secara lokal.
+        // Backend belum tersedia: coba akun Admin Yayasan, Pimpinan Pondok, atau Staf Pondok lokal.
         if (apiErr?.isNetworkError || apiErr?.status === 0) {
-          responseData = await authenticateLocalYayasan(idLower, password);
+          responseData =
+            (await authenticateLocalYayasan(idLower, password)) ||
+            (await authenticateLocalPondok(idLower, password)) ||
+            (await authenticateLocalStaff(idLower, password));
         }
 
         const isDemoIdentifier = idLower.includes('spv') || idLower.includes('supervisor') ||

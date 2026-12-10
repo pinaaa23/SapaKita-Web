@@ -106,12 +106,11 @@ export const cariNapiById = cariWbpByIdAtauTelp;
 // Bersihkan cache dummy / mock lama dari localStorage jika tidak dalam mode dummy
 try {
   if (typeof window !== 'undefined' && !isDummyMode()) {
-    localStorage.removeItem('pascall_canteen_local_transactions_v1');
-    localStorage.removeItem('pascall_canteen_transactions');
+    localStorage.removeItem('sapakita_canteen_local_transactions_v1');
   }
 } catch {}
 
-const CANTEEN_TX_STORAGE_KEY = 'pascall_canteen_local_transactions_v1';
+const CANTEEN_TX_STORAGE_KEY = 'sapakita_canteen_local_transactions_v1';
 
 function getStoredCanteenTransactions() {
   if (!isDummyMode()) {

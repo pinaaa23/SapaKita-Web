@@ -6,18 +6,18 @@ export const PACKAGE_DETAIL_ENDPOINT = (id) => `/api/packages/${id}`;
 export const PACKAGE_STATUS_ENDPOINT = (id) => `/api/packages/${id}/status`;
 
 // Storage key untuk data paket per cabang
-const STORAGE_KEY = 'pascall_upt_packages_v7';
+const STORAGE_KEY = 'sapakita_upt_packages_v1';
 
 /**
  * Mendapatkan nama/ID cabang dari user yang sedang login
  */
 export const getCurrentBranch = () => {
   const user = getAuthUser();
-  if (!user) return 'Lapas Cipinang';
+  if (!user) return 'Pondok Pesantren Darussalam';
   return (
     user.branch?.name ||
     user.branchName ||
-    (typeof user.branch === 'string' ? user.branch : 'Lapas Cipinang')
+    (typeof user.branch === 'string' ? user.branch : 'Pondok Pesantren Darussalam')
   );
 };
 
@@ -143,9 +143,9 @@ export const getStoredPackages = (allowEmpty = false) => {
 
 export const notifyPackagesUpdated = () => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('pascall_packages_updated'));
+    window.dispatchEvent(new CustomEvent('sapakita_packages_updated'));
     try {
-      localStorage.setItem('pascall_packages_last_updated', Date.now().toString());
+      localStorage.setItem('sapakita_packages_last_updated', Date.now().toString());
     } catch {}
   }
 };
@@ -310,22 +310,22 @@ export const getPaketKantin = async ({ kategori = 'telepon' } = {}) => {
     // Sinkronkan cache lokal khusus cabang ini
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem(`pascall_branch_packages_${userBranchId}`, JSON.stringify(list));
+        localStorage.setItem(`sapakita_branch_packages_${userBranchId}`, JSON.stringify(list));
         if (list.length > 0) {
-          localStorage.setItem('pascall_latest_branch_packages', JSON.stringify(list));
-          localStorage.setItem('pascall_upt_packages_v7', JSON.stringify(list));
-          localStorage.setItem('pascall_active_branch_id', userBranchId);
+          localStorage.setItem('sapakita_latest_branch_packages', JSON.stringify(list));
+          localStorage.setItem('sapakita_upt_packages_v1', JSON.stringify(list));
+          localStorage.setItem('sapakita_active_branch_id', userBranchId);
         } else {
           // Jika belum ada paket dari SPV di cabang ini, bersihkan shared cache agar tidak memakai data lama/cabang lain
-          localStorage.removeItem('pascall_latest_branch_packages');
-          localStorage.removeItem('pascall_upt_packages_v7');
+          localStorage.removeItem('sapakita_latest_branch_packages');
+          localStorage.removeItem('sapakita_upt_packages_v1');
         }
       } catch {}
     }
   } else {
     // 2. Hanya jika request ke BE error/offline: gunakan cache yang terverifikasi khusus milik cabang ini
     try {
-      const cached = localStorage.getItem(`pascall_branch_packages_${userBranchId}`);
+      const cached = localStorage.getItem(`sapakita_branch_packages_${userBranchId}`);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -618,7 +618,7 @@ export const getPackageTariffInfo = async () => {
 
   // Fallback jika offline / backend belum merespons
   try {
-    const local = localStorage.getItem('pascall_finance_global_settings');
+    const local = localStorage.getItem('sapakita_finance_global_settings');
     if (local) {
       const parsed = JSON.parse(local);
       const base = Number(parsed.defaultRatePerSecond || 15);

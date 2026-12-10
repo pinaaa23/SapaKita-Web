@@ -143,7 +143,7 @@ export const markNotificationAsRead = async (id) => {
       method: 'PATCH',
     });
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('pascall_notification_updated'));
+      window.dispatchEvent(new CustomEvent('sapakita_notification_updated'));
     }
   } catch (err) {
     console.error(`[NotificationService] Gagal menandai notifikasi ${id} dibaca:`, err?.message || err);
@@ -160,7 +160,7 @@ export const markAllNotificationsAsRead = async () => {
       method: 'POST',
     });
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('pascall_notification_updated'));
+      window.dispatchEvent(new CustomEvent('sapakita_notification_updated'));
     }
   } catch (err) {
     // Fallback jika backend hanya mendukung PATCH /read-all
@@ -169,7 +169,7 @@ export const markAllNotificationsAsRead = async () => {
         method: 'PATCH',
       });
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('pascall_notification_updated'));
+        window.dispatchEvent(new CustomEvent('sapakita_notification_updated'));
       }
     } catch (e) {
       console.error('[NotificationService] Gagal menandai semua notifikasi dibaca:', e?.message || e);

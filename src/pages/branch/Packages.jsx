@@ -166,23 +166,23 @@ export default function BranchPackages() {
       const uptPackages = data || [];
       setPackages(uptPackages);
 
-      // Sinkronisasikan paket cabang yang aktif ke shared storage agar Kantin langsung sinkron
+      // Sinkronisasikan paket cabang yang aktif ke shared storage agar Kopontren langsung sinkron
       const currentBName = uptName || user?.branch?.name || uptPackages[0]?.branch;
       try {
         if (currentBId) {
-          localStorage.setItem(`pascall_branch_packages_${currentBId}`, JSON.stringify(uptPackages));
-          localStorage.setItem('pascall_active_branch_id', currentBId);
+          localStorage.setItem(`sapakita_branch_packages_${currentBId}`, JSON.stringify(uptPackages));
+          localStorage.setItem('sapakita_active_branch_id', currentBId);
         }
         if (currentBName) {
-          localStorage.setItem('pascall_active_branch_name', currentBName);
+          localStorage.setItem('sapakita_active_branch_name', currentBName);
         }
 
         if (uptPackages.length > 0) {
-          localStorage.setItem('pascall_latest_branch_packages', JSON.stringify(uptPackages));
-          localStorage.setItem('pascall_upt_packages_v7', JSON.stringify(uptPackages));
+          localStorage.setItem('sapakita_latest_branch_packages', JSON.stringify(uptPackages));
+          localStorage.setItem('sapakita_upt_packages_v1', JSON.stringify(uptPackages));
         } else {
-          localStorage.removeItem('pascall_latest_branch_packages');
-          localStorage.removeItem('pascall_upt_packages_v7');
+          localStorage.removeItem('sapakita_latest_branch_packages');
+          localStorage.removeItem('sapakita_upt_packages_v1');
         }
       } catch {}
       notifyPackagesUpdated();

@@ -1,7 +1,7 @@
 import { apiFetch, logout } from '../api';
 import { isDummyMode } from '../../dummy';
 
-export const WARTEL_STORAGE_KEY = 'pascall_kantin_wartel_booths_v2';
+export const WARTEL_STORAGE_KEY = 'sapakita_kopontren_wartel_booths_v1';
 
 export const DEFAULT_WARTEL_LIST = [
   { id: 'wartel-01', nomor: '01', nama: 'Wartel 01', tipe: 'telepon', lokasi: 'Bilik Utama Wartel', status: 'tersedia', estimasiSelesai: null },
@@ -45,7 +45,7 @@ export function saveCustomBooths(booths) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(WARTEL_STORAGE_KEY, JSON.stringify(booths));
-    window.dispatchEvent(new CustomEvent('pascall_wartel_booths_updated', { detail: booths }));
+    window.dispatchEvent(new CustomEvent('sapakita_wartel_booths_updated', { detail: booths }));
   } catch (e) {
     console.error('[WartelService] Gagal menyimpan custom booths:', e);
   }

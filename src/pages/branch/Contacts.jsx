@@ -53,7 +53,7 @@ const Contacts = () => {
   // Form New Contact state (Ajukan Kontak)
   const [newContactForm, setNewContactForm] = useState({
     inmateIdentifier: '',
-    relationship: 'Istri',
+    relationship: 'Ayah',
     ktpUrl: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=600&auto=format&fit=crop&q=80'
   });
   const [newContactError, setNewContactError] = useState('');
@@ -483,13 +483,12 @@ const Contacts = () => {
               onChange={(e) => setNewContactForm({ ...newContactForm, relationship: e.target.value })}
               className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
             >
-              <option value="Istri">Istri</option>
-              <option value="Suami">Suami</option>
-              <option value="Ibu Kandung">Ibu Kandung</option>
-              <option value="Ayah Kandung">Ayah Kandung</option>
-              <option value="Anak Kandung">Anak Kandung</option>
-              <option value="Adik Kandung">Adik Kandung</option>
-              <option value="Kakak Kandung">Kakak Kandung</option>
+              <option value="Ayah">Ayah</option>
+              <option value="Ibu">Ibu</option>
+              <option value="Kakak">Kakak</option>
+              <option value="Adik">Adik</option>
+              <option value="Saudara">Saudara</option>
+              <option value="Wali Santri">Wali Santri</option>
             </select>
           </div>
 

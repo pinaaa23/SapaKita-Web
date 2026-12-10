@@ -150,7 +150,7 @@ export const getBranchReport = async ({ period = '30' } = {}) => {
   const url = `${BRANCH_REPORT_ENDPOINT}?period=${normPeriod}`;
 
   try {
-    const storedRole = localStorage.getItem('role') || localStorage.getItem('user_role');
+    const storedRole = localStorage.getItem('sapakita_role');
     const canAccessRecordings = storedRole && (
       storedRole.toLowerCase().includes('kepala') || 
       storedRole.toLowerCase().includes('branch') || 

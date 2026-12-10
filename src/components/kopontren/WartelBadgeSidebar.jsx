@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useStatusWartel } from '../../hooks/useStatusWartel';
@@ -44,12 +44,12 @@ export default function WartelBadgeSidebar({ isDarkTheme = false }) {
               <span className="text-xs font-bold leading-tight block truncate text-white">
                 {isLoading ? 'Memuat status...' : `${digunakan} dari ${total} Wartel Digunakan`}
               </span>
-              <span className="text-[10px] text-blue-200 font-medium block truncate">
+              <span className="text-[10px] text-teal-100 font-medium block truncate">
                 {isLoading ? 'Menghubungkan...' : `${total - digunakan} bilik siap panggilan`}
               </span>
             </div>
           </div>
-          <ChevronRight className="w-3.5 h-3.5 text-blue-200 group-hover:text-white transition-colors shrink-0" />
+          <ChevronRight className="w-3.5 h-3.5 text-teal-200 group-hover:text-white transition-colors shrink-0" />
         </div>
       </NavLink>
     );
@@ -61,7 +61,7 @@ export default function WartelBadgeSidebar({ isDarkTheme = false }) {
       className={({ isActive }) =>
         `block p-2.5 rounded-xl border transition-all duration-150 group ${
           isActive
-            ? 'bg-[#E3F2FD] border-blue-200 shadow-2xs'
+            ? 'bg-teal-50 border-teal-200 shadow-2xs'
             : isBanyakDigunakan
             ? 'bg-rose-50/70 hover:bg-rose-50 border-rose-200/80 hover:border-rose-300'
             : 'bg-emerald-50/70 hover:bg-emerald-50 border-emerald-200/80 hover:border-emerald-300'

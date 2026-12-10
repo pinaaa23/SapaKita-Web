@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { 
   Search, 
@@ -73,7 +73,7 @@ export default function YayasanBranches() {
       setBranchesData(res);
     } catch (err) {
       console.error('Error fetching Yayasan branches:', err);
-      showToast('Gagal memuat data Kampus.', 'error');
+      showToast('Gagal memuat data Pondok Pesantren.', 'error');
       setBranchesData({ items: [], total: 0, totalPages: 1 });
     } finally {
       setIsLoading(false);
@@ -95,11 +95,11 @@ export default function YayasanBranches() {
 
   const handleExportPDF = () => {
     if (filteredBranches.length === 0) {
-      showToast('Tidak ada data Kampus untuk diekspor.', 'error');
+      showToast('Tidak ada data Pondok Pesantren untuk diekspor.', 'error');
       return;
     }
 
-    const headers = ['No', 'Nama Kampus', 'Lokasi / Kota', 'Provinsi', 'Kapasitas', 'Jumlah Santri', 'Status', 'Nomor Telepon'];
+    const headers = ['No', 'Nama Pondok Pesantren', 'Lokasi / Kota', 'Provinsi', 'Kapasitas', 'Jumlah Santri', 'Status', 'Nomor Telepon'];
     const rows = filteredBranches.map((b, idx) => [
       idx + 1,
       b.name,
@@ -115,30 +115,30 @@ export default function YayasanBranches() {
     const totalSantri = filteredBranches.reduce((sum, b) => sum + (b.inmateCount || 0), 0);
     const totalCapacity = filteredBranches.reduce((sum, b) => sum + (b.capacity || 0), 0);
 
-    const filename = `Daftar_Kampus_${YayasanName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+    const filename = `Daftar_Pondok_Pesantren_${YayasanName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
     const success = exportToPDF({
-      title: `DAFTAR UNIT PELAKSANA TEKNIS (Kampus) - ${YayasanName.toUpperCase()}`,
-      subtitle: `Laporan Data Unit Pelaksana Teknis di Bawah Naungan ${YayasanName}`,
+      title: `DAFTAR PONDOK PESANTREN - ${YayasanName.toUpperCase()}`,
+      subtitle: `Laporan Data Pondok Pesantren di Bawah Naungan ${YayasanName}`,
       filename,
       headers,
       rows,
       orientation: 'landscape',
       metadata: {
-        'Tingkat Wilayah': 'Yayasan Pesantren Pemasyarakatan',
+        'Tingkat': 'Yayasan Pesantren',
         'Nama Yayasan': YayasanName,
         'Status Filter': statusFilter === 'All' ? 'Semua Status' : statusFilter === 'Active' ? 'Aktif' : 'Nonaktif',
         'Tanggal Cetak': new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
       },
       summaryMetrics: [
-        { label: 'TOTAL Kampus BINAAN', value: `${filteredBranches.length} Kampus` },
-        { label: 'Kampus AKTIF BEROPERASI', value: `${activeCount} Kampus` },
-        { label: 'TOTAL Santri DI WILAYAH', value: `${totalSantri} Orang` },
+        { label: 'TOTAL PONDOK BINAAN', value: `${filteredBranches.length} Pondok` },
+        { label: 'PONDOK AKTIF BEROPERASI', value: `${activeCount} Pondok` },
+        { label: 'TOTAL SANTRI', value: `${totalSantri} Orang` },
         { label: 'TOTAL KAPASITAS', value: `${totalCapacity} Orang` },
       ]
     });
 
     if (success !== false) {
-      showToast('Berhasil mengekspor daftar Kampus ke format PDF!', 'success');
+      showToast('Berhasil mengekspor daftar Pondok Pesantren ke format PDF!', 'success');
     }
   };
 
@@ -161,7 +161,7 @@ export default function YayasanBranches() {
         </div>
       )}
 
-      {/* Control Bar: Search, Filters, Export & Tambah Kampus */}
+      {/* Control Bar: Search, Filters, Export */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           {/* Search */}
@@ -169,7 +169,7 @@ export default function YayasanBranches() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input 
               type="text" 
-              placeholder="Cari nama Kampus atau lokasi..." 
+              placeholder="Cari nama pondok atau lokasi..." 
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="w-full pl-9 pr-8 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all bg-white font-medium"
@@ -206,7 +206,7 @@ export default function YayasanBranches() {
 
             <div className="px-3.5 py-1.5 bg-slate-100 border border-slate-200/80 rounded-xl text-slate-500 font-semibold text-xs flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5 text-slate-400" />
-              <span>Mode Pemantauan Wilayah</span>
+              <span>Mode Pemantauan Yayasan</span>
             </div>
           </div>
         </div>
@@ -218,7 +218,7 @@ export default function YayasanBranches() {
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
-                <th className="py-3.5 px-4 text-left w-[32%]">Nama Cabang</th>
+                <th className="py-3.5 px-4 text-left w-[32%]">Nama Pondok Pesantren</th>
                 <th className="py-3.5 px-4 text-left w-[24%]">Lokasi</th>
                 <th className="py-3.5 px-4 text-left w-[26%]">Kapasitas & Santri</th>
                 <th className="py-3.5 px-4 text-center w-[10%]">Status</th>
@@ -291,12 +291,12 @@ export default function YayasanBranches() {
                       </td>
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center">
-                          {/* Ikon View: Melihat Detail Lengkap Kampus (Read-Only) */}
+                          {/* Ikon View: Melihat Detail Lengkap Pondok (Read-Only) */}
                           <button 
                             type="button"
                             onClick={() => openDetailModal(branch)}
-                            className="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-                            title="Lihat Detail Kampus"
+                            className="p-2 rounded-xl text-slate-400 hover:text-[#0D7A73] hover:bg-teal-50 border border-transparent hover:border-teal-200 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                            title="Lihat Detail Pondok"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -308,7 +308,7 @@ export default function YayasanBranches() {
               ) : (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-slate-400 text-xs">
-                    Tidak ada data Kampus yang sesuai dengan filter pencarian.
+                    Tidak ada data Pondok Pesantren yang sesuai dengan filter pencarian.
                   </td>
                 </tr>
               )}
@@ -317,18 +317,18 @@ export default function YayasanBranches() {
         </div>
       </div>
 
-      {/* Modal Detail Kampus */}
+      {/* Modal Detail Pondok Pesantren */}
       {isDetailModalOpen && selectedBranch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 animate-in fade-in overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] overflow-y-auto flex flex-col">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-primary flex items-center justify-center border border-blue-100">
+                <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0D7A73] flex items-center justify-center border border-teal-100">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-800">Detail Unit Pelaksana Teknis</h3>
-                  <p className="text-[11px] text-slate-400">Informasi operasional Kampus di wilayah {YayasanName}</p>
+                  <h3 className="text-sm font-bold text-slate-800">Detail Pondok Pesantren</h3>
+                  <p className="text-[11px] text-slate-400">Informasi operasional pondok di bawah naungan {YayasanName}</p>
                 </div>
               </div>
               <button 
@@ -343,7 +343,7 @@ export default function YayasanBranches() {
             <div className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-slate-400 font-medium">Nama Kampus</p>
+                  <p className="text-slate-400 font-medium">Nama Pondok Pesantren</p>
                   <p className="text-sm font-bold text-slate-800 mt-0.5">{selectedBranch.name}</p>
                 </div>
                 <div>
@@ -392,11 +392,11 @@ export default function YayasanBranches() {
 
             <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
               <Link
-                to={`/Yayasan/inmates?branchId=${selectedBranch.id}`}
-                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                to={`/kanwil/santri?branchId=${selectedBranch.id}`}
+                className="px-4 py-2 bg-[#0D7A73] hover:bg-[#0A5A55] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>Lihat Data Santri Cabang Ini</span>
+                <span>Lihat Data Santri Pondok Ini</span>
               </Link>
               <button 
                 type="button"

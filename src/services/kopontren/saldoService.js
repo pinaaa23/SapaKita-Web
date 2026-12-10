@@ -19,7 +19,7 @@ import {
 // Re-export konstanta agar komponen kompatibel
 export { PPN_RATE, SALDO_MINIMUM_WARNING, NOMINAL_TOPUP_OPTIONS, getMenitFromNominal };
 
-const CANTEEN_TX_STORAGE_KEY = 'pascall_canteen_local_transactions_v1';
+const CANTEEN_TX_STORAGE_KEY = 'sapakita_canteen_local_transactions_v1';
 
 /**
  * Menghitung total kuota menit yang terpotong dari transaksi lokal kasir

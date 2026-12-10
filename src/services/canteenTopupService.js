@@ -21,7 +21,7 @@ import {
 // Re-export konstanta tarif PPN
 export { PPN_RATE };
 
-const STORAGE_KEY_NAT_HISTORY = 'pascall_superadmin_canteen_history_v1';
+const STORAGE_KEY_NAT_HISTORY = 'sapakita_superadmin_canteen_history_v1';
 
 const delay = (ms = 150) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -48,7 +48,7 @@ function saveStoredNationalHistory(history) {
   }
 }
 
-const STORAGE_KEY_PENDING_COUNT = 'pascall_pending_topup_count_v1';
+const STORAGE_KEY_PENDING_COUNT = 'sapakita_pending_topup_count_v1';
 
 export function getPendingTopupCountSync() {
   try {
@@ -246,9 +246,9 @@ export async function approveTopupTransaction(id, notes = '') {
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('canteen_topup_changed'));
-      window.dispatchEvent(new CustomEvent('pascall_billing_updated'));
+      window.dispatchEvent(new CustomEvent('sapakita_billing_updated'));
       try {
-        localStorage.setItem('pascall_billing_last_sync', Date.now().toString());
+        localStorage.setItem('sapakita_billing_last_sync', Date.now().toString());
       } catch (_) {}
     }
 
@@ -312,9 +312,9 @@ export async function rejectTopupTransaction(id, reason = '') {
 
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('canteen_topup_changed'));
-      window.dispatchEvent(new CustomEvent('pascall_billing_updated'));
+      window.dispatchEvent(new CustomEvent('sapakita_billing_updated'));
       try {
-        localStorage.setItem('pascall_billing_last_sync', Date.now().toString());
+        localStorage.setItem('sapakita_billing_last_sync', Date.now().toString());
       } catch (_) {}
     }
 

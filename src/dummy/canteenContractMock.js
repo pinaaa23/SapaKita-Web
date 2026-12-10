@@ -18,7 +18,7 @@
 
 import { isDummyMode } from './index';
 
-const STORAGE_KEY_CONTRACTS = 'pascall_canteen_contracts_v1';
+const STORAGE_KEY_CONTRACTS = 'sapakita_canteen_contracts_v1';
 
 // Awalnya KOSONG: tarif dan persen negosiasi belum dibuat/ditetapkan oleh Superadmin
 const DEFAULT_CONTRACTS = {};
@@ -168,7 +168,7 @@ export function saveStoredContract(branchId, payload) {
   try {
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEY_CONTRACTS, JSON.stringify(contracts));
-      window.dispatchEvent(new CustomEvent('pascall_contract_changed', { detail: updated }));
+      window.dispatchEvent(new CustomEvent('sapakita_contract_changed', { detail: updated }));
       window.dispatchEvent(new CustomEvent('storage'));
     }
   } catch (err) {

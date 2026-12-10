@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import KategoriTabs from '../../components/kopontren/KategoriTabs';
 import KartuPaket from '../../components/kopontren/KartuPaket';
@@ -55,14 +55,14 @@ export default function PaketPage() {
       if (
         e &&
         e.key &&
-        (e.key === 'pascall_packages_last_updated' ||
-         e.key === 'pascall_upt_packages_v7')
+        (e.key === 'sapakita_packages_last_updated' ||
+         e.key === 'sapakita_upt_packages_v1')
       ) {
         loadPaket(true);
       }
     };
 
-    window.addEventListener('pascall_packages_updated', handleUpdate);
+    window.addEventListener('sapakita_packages_updated', handleUpdate);
     window.addEventListener('storage', handleStorageUpdate);
 
     // Auto-poll sinkronisasi setiap 4 detik untuk mendeteksi penetapan paket dari SPV secara instan
@@ -72,7 +72,7 @@ export default function PaketPage() {
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener('pascall_packages_updated', handleUpdate);
+      window.removeEventListener('sapakita_packages_updated', handleUpdate);
       window.removeEventListener('storage', handleStorageUpdate);
     };
   }, []);
@@ -177,7 +177,7 @@ export default function PaketPage() {
       {/* Section Heading & Kategori Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1 mb-2">
         <div className="flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#0D7A73]" />
           <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">
             Daftar Paket {kategori === 'video' ? 'Video Call' : (kategori === 'combo' ? 'Combo' : 'Suara / Telepon')} ({paketList.length})
           </h2>
@@ -191,10 +191,10 @@ export default function PaketPage() {
             type="button"
             onClick={handleManualRefresh}
             disabled={isLoading || isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-600 hover:text-blue-600 text-xs font-semibold shadow-2xs transition active:scale-95 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#0D7A73] text-xs font-semibold shadow-2xs transition active:scale-95 cursor-pointer disabled:opacity-60"
             title="Segarkan daftar paket"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isRefreshing ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isRefreshing ? 'animate-spin text-[#0D7A73]' : ''}`} />
             <span>Segarkan</span>
           </button>
         </div>
@@ -221,7 +221,7 @@ export default function PaketPage() {
             title={allPaket.length === 0 ? "Belum Ada Paket" : "Paket Tidak Ditemukan"}
             description={
               allPaket.length === 0
-                ? "Belum ada paket. Paket dibuat oleh SPV UPT ini."
+                ? "Belum ada paket. Paket dibuat oleh Supervisor Kesantrian pondok ini."
                 : "Saat ini belum ada daftar paket untuk kategori yang dipilih."
             }
             icon={Package}
@@ -229,13 +229,13 @@ export default function PaketPage() {
           {allPaket.length === 0 && (
             <div className="flex flex-col items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                Transaksi pembelian voucher nonaktif sampai ada paket dari SPV.
+                Transaksi pembelian voucher nonaktif sampai ada paket dari Supervisor.
               </span>
               <button
                 type="button"
                 onClick={handleManualRefresh}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-70"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#0D7A73] hover:bg-[#0A5A55] text-white font-bold text-xs rounded-xl shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-70"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span>Segarkan Daftar Paket</span>

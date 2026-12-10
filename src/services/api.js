@@ -1,21 +1,24 @@
 // Base API Service for SapaKita Web Application (Wartel Pesantren Terpadu)
-export const API_BASE_URL = (() => {
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
-  }
-  if (typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    return `${window.location.protocol}//${window.location.host}`;
-  }
-  return 'http://127.0.0.1:5000';
-})();
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim();
+const isLegacySadewaUrl = /43\.173\.10\.99|pascall\.id/i.test(rawApiUrl);
+
+export const IS_BACKEND_CONNECTED =
+  Boolean(rawApiUrl) &&
+  !isLegacySadewaUrl &&
+  rawApiUrl.toLowerCase() !== 'offline' &&
+  rawApiUrl.toLowerCase() !== 'none';
+
+export const API_BASE_URL = IS_BACKEND_CONNECTED
+  ? rawApiUrl.replace(/\/+$/, '')
+  : '';
 
 export const getAuthToken = () => {
-  return localStorage.getItem('token') || localStorage.getItem('sapakita_token') || localStorage.getItem('pascall_token');
+  return localStorage.getItem('sapakita_token');
 };
 
 export const getAuthUser = () => {
   try {
-    const userStr = localStorage.getItem('user') || localStorage.getItem('sapakita_user') || localStorage.getItem('pascall_user');
+    const userStr = localStorage.getItem('sapakita_user');
     return userStr ? JSON.parse(userStr) : null;
   } catch (err) {
     console.error('Error parsing stored user data:', err);
@@ -23,41 +26,37 @@ export const getAuthUser = () => {
   }
 };
 
+export const getAuthRole = () => {
+  return localStorage.getItem('sapakita_role');
+};
+
 export const setAuthSession = (token, user) => {
   if (token) {
-    localStorage.setItem('token', token);
     localStorage.setItem('sapakita_token', token);
   }
   if (user) {
-    localStorage.setItem('user', JSON.stringify(user));
     localStorage.setItem('sapakita_user', JSON.stringify(user));
     if (user.role) {
-      localStorage.setItem('role', user.role);
+      localStorage.setItem('sapakita_role', user.role);
     }
   }
 };
 
 export const clearAuthSession = () => {
-  localStorage.removeItem('token');
   localStorage.removeItem('sapakita_token');
-  localStorage.removeItem('pascall_token');
-  localStorage.removeItem('user');
   localStorage.removeItem('sapakita_user');
-  localStorage.removeItem('pascall_user');
-  localStorage.removeItem('role');
+  localStorage.removeItem('sapakita_role');
   localStorage.removeItem('sapakita_active_branch_id');
   localStorage.removeItem('sapakita_active_branch_name');
-  localStorage.removeItem('pascall_active_branch_id');
-  localStorage.removeItem('pascall_active_branch_name');
-  localStorage.removeItem('pascall_latest_branch_packages');
-  localStorage.removeItem('pascall_upt_packages_v7');
+  localStorage.removeItem('sapakita_latest_branch_packages');
+  localStorage.removeItem('sapakita_upt_packages_v1');
   try {
     sessionStorage.clear();
   } catch (e) {
     // ignore
   }
   try {
-    window.dispatchEvent(new CustomEvent('auth_session_cleared'));
+    window.dispatchEvent(new CustomEvent('sapakita_auth_session_cleared'));
   } catch (e) {
     // ignore
   }
@@ -82,6 +81,13 @@ export const logout = async () => {
  * Reusable HTTP fetcher with automated Authorization Bearer header injection
  */
 export const apiFetch = async (endpoint, options = {}) => {
+  if (!IS_BACKEND_CONNECTED && !endpoint.startsWith('http')) {
+    const offlineError = new Error('Backend SapaKita belum terhubung (mode penyimpanan lokal FE)');
+    offlineError.status = 0;
+    offlineError.isNetworkError = true;
+    throw offlineError;
+  }
+
   const url = endpoint.startsWith('http') 
     ? endpoint 
     : `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
@@ -401,8 +407,10 @@ export const getRecordingStreamUrlApi = async (id) => {
 
 export default {
   API_BASE_URL,
+  IS_BACKEND_CONNECTED,
   getAuthToken,
   getAuthUser,
+  getAuthRole,
   setAuthSession,
   clearAuthSession,
   logout,

@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { 
   RefreshCw, 
   PhoneCall, 
@@ -227,7 +227,7 @@ export default function StatusWartelPage() {
       {/* Toolbar Aksi Status Wartel (Responsif di semua ukuran layar) */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
-          <Clock className="w-4 h-4 text-[#1565C0] shrink-0" />
+          <Clock className="w-4 h-4 text-[#0D7A73] shrink-0" />
           <span>Waktu Pembaruan:</span>
           <span className="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200/60">
             {lastUpdatedTime || '-'}
@@ -243,7 +243,7 @@ export default function StatusWartelPage() {
             title="Muat ulang status bilik real-time"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 text-blue-600 transition-transform ${
+              className={`w-3.5 h-3.5 text-[#0D7A73] transition-transform ${
                 isRefreshing ? 'animate-spin' : ''
               }`}
             />
@@ -253,7 +253,7 @@ export default function StatusWartelPage() {
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#1565C0] to-[#0D47A1] hover:from-[#0D47A1] hover:to-[#0A3880] text-white font-bold text-xs shadow-sm shadow-blue-600/20 rounded-xl transition cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#0D7A73] to-[#0A5A55] hover:from-[#0A5A55] hover:to-[#084743] text-white font-bold text-xs shadow-sm shadow-teal-600/20 rounded-xl transition cursor-pointer active:scale-95"
             title="Tambah bilik wartel baru untuk cabang ini"
           >
             <Plus className="w-4 h-4" />
@@ -392,10 +392,10 @@ export default function StatusWartelPage() {
               <button
                 type="button"
                 onClick={handleOpenAddModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-dashed border-blue-300 hover:border-blue-500 bg-blue-50/50 hover:bg-blue-50 text-blue-700 font-bold text-xs shadow-2xs transition-all cursor-pointer hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-dashed border-teal-300 hover:border-[#0D7A73] bg-teal-50/50 hover:bg-teal-50 text-[#0D7A73] font-bold text-xs shadow-2xs transition-all cursor-pointer hover:scale-105 active:scale-95"
                 title="Tambah bilik wartel baru"
               >
-                <Plus className="w-4 h-4 text-blue-600" />
+                <Plus className="w-4 h-4 text-[#0D7A73]" />
                 <span>Tambah Bilik</span>
               </button>
             </div>
@@ -456,7 +456,7 @@ export default function StatusWartelPage() {
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-2xl bg-teal-50 text-[#0D7A73] border border-teal-100 flex items-center justify-center font-bold">
                   {editingBooth ? <Edit3 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
                 </div>
                 <div>
@@ -507,7 +507,7 @@ export default function StatusWartelPage() {
                         nama: formData.nama.startsWith('Wartel ') || !formData.nama ? `Wartel ${num}` : formData.nama,
                       });
                     }}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] transition"
                   />
                 </div>
 
@@ -521,7 +521,7 @@ export default function StatusWartelPage() {
                     placeholder="Contoh: Wartel 11"
                     value={formData.nama}
                     onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] transition"
                   />
                 </div>
               </div>
@@ -537,7 +537,7 @@ export default function StatusWartelPage() {
                     onClick={() => setFormData({ ...formData, tipe: 'telepon' })}
                     className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${
                       formData.tipe === 'telepon'
-                        ? 'bg-blue-50 text-blue-700 border-blue-300 shadow-2xs'
+                        ? 'bg-teal-50 text-[#0D7A73] border-teal-300 shadow-2xs'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -550,7 +550,7 @@ export default function StatusWartelPage() {
                     onClick={() => setFormData({ ...formData, tipe: 'video' })}
                     className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${
                       formData.tipe === 'video'
-                        ? 'bg-blue-50 text-blue-700 border-blue-300 shadow-2xs'
+                        ? 'bg-teal-50 text-[#0D7A73] border-teal-300 shadow-2xs'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -563,7 +563,7 @@ export default function StatusWartelPage() {
                     onClick={() => setFormData({ ...formData, tipe: 'umum' })}
                     className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${
                       formData.tipe === 'umum'
-                        ? 'bg-blue-50 text-blue-700 border-blue-300 shadow-2xs'
+                        ? 'bg-teal-50 text-[#0D7A73] border-teal-300 shadow-2xs'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -583,7 +583,7 @@ export default function StatusWartelPage() {
                   placeholder="Contoh: Bilik Utama Kopontren / Blok A Lantai 1"
                   value={formData.lokasi}
                   onChange={(e) => setFormData({ ...formData, lokasi: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] transition"
                 />
               </div>
 
@@ -595,7 +595,7 @@ export default function StatusWartelPage() {
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73] transition cursor-pointer"
                 >
                   <option value="tersedia">Tersedia (Siap Digunakan Santri)</option>
                   <option value="perbaikan">Sedang Perbaikan (Maintenance / Handset Rusak)</option>
@@ -627,7 +627,7 @@ export default function StatusWartelPage() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#1565C0] to-[#0D47A1] hover:from-[#0D47A1] hover:to-[#0A3880] text-white rounded-xl text-xs font-bold shadow-sm shadow-blue-600/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#0D7A73] to-[#0A5A55] hover:from-[#0A5A55] hover:to-[#084743] text-white rounded-xl text-xs font-bold shadow-sm shadow-teal-600/20 transition cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{editingBooth ? 'Simpan Perubahan' : 'Tambahkan Bilik'}</span>

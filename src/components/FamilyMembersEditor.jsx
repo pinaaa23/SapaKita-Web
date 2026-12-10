@@ -2,12 +2,12 @@ import React from 'react';
 import { Plus, Trash2, User, Phone, Users, AlertCircle } from 'lucide-react';
 
 export const FAMILY_RELATIONSHIP_OPTIONS = [
-  'Istri',
-  'Anak',
-  'Suami',
-  'Orang Tua',
+  'Ayah',
+  'Ibu',
+  'Kakak',
+  'Adik',
   'Saudara',
-  'Lainnya'
+  'Wali Santri',
 ];
 
 /**
@@ -69,7 +69,7 @@ const FamilyMembersEditor = ({ families = [], onChange, errors = {}, readOnly = 
     const newMember = {
       id: `fam-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       name: '',
-      relationship: 'Istri',
+      relationship: 'Ayah',
       phone: '',
     };
     onChange([...families, newMember]);
@@ -198,7 +198,7 @@ const FamilyMembersEditor = ({ families = [], onChange, errors = {}, readOnly = 
                     </label>
                     <select
                       disabled={readOnly}
-                      value={fam.relationship || 'Istri'}
+                      value={fam.relationship || 'Ayah'}
                       onChange={(e) => handleChangeField(index, 'relationship', e.target.value)}
                       className={`w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer transition-all ${
                         rowErr.relationship ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200'

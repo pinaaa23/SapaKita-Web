@@ -1,9 +1,148 @@
 import { apiFetch, logout } from './api';
-import { isDummyMode } from '../dummy';
 
 // Endpoint path disimpan dalam konstanta di atas file agar mudah diganti
 export const BRANCHES_ENDPOINT = '/api/branches';
 export const BRANCH_DETAIL_ENDPOINT = (id) => `/api/branches/${id}`;
+
+// =============================================================================
+// FALLBACK LOKAL (localStorage) — dipakai selama backend SapaKita belum tersedia.
+// Hanya aktif saat backend offline/diputus (network error / status 0).
+// =============================================================================
+export const PONDOK_STORAGE_KEY = 'sapakita_pondok_v1';
+const YAYASAN_STORAGE_KEY = 'sapakita_yayasan_v1';
+
+const isOfflineError = (err) => Boolean(err?.isNetworkError || err?.status === 0);
+
+export const readLocalBranches = () => {
+  try {
+    const raw = localStorage.getItem(PONDOK_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.warn('[BranchService] Gagal membaca data pondok lokal:', e);
+    return [];
+  }
+};
+
+const writeLocalBranches = (list) => {
+  localStorage.setItem(PONDOK_STORAGE_KEY, JSON.stringify(list));
+};
+
+const readLocalYayasansRaw = () => {
+  try {
+    const raw = localStorage.getItem(YAYASAN_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const hashLocalPassword = async (password) => {
+  if (globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(String(password));
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    return `sha256:${hex}`;
+  }
+  return `plain:${password}`;
+};
+
+const syncBranchToLocalYayasan = (branchRecord, removeOnly = false) => {
+  try {
+    const yayasans = readLocalYayasansRaw();
+    if (!Array.isArray(yayasans) || yayasans.length === 0) return;
+
+    const targetKanwilId = !removeOnly ? (branchRecord.kanwilId || branchRecord.YayasanId || null) : null;
+    const uptSummary = {
+      id: branchRecord.id,
+      name: branchRecord.name,
+      city: branchRecord.location || branchRecord.city || '-',
+      province: branchRecord.province || '-',
+      address: branchRecord.address || '-',
+      phone: branchRecord.phone || '-',
+      status: branchRecord.status || 'Aktif',
+      capacity: Number(branchRecord.capacity) || 500,
+      inmateCount: Number(branchRecord.inmateCount) || 0,
+      headName: branchRecord.headName || 'Belum Ditentukan',
+      headEmail: branchRecord.headEmail || branchRecord.adminEmail || '-',
+      headPhone: branchRecord.headPhone || branchRecord.phone || '-',
+    };
+
+    const updatedYayasans = yayasans.map((y) => {
+      const currentUpts = Array.isArray(y.assignedUpts) ? y.assignedUpts : [];
+      const filteredUpts = currentUpts.filter((u) => String(u.id) !== String(branchRecord.id));
+      if (targetKanwilId && String(y.id) === String(targetKanwilId)) {
+        return { ...y, assignedUpts: [...filteredUpts, uptSummary], updatedAt: new Date().toISOString() };
+      }
+      return filteredUpts.length !== currentUpts.length ? { ...y, assignedUpts: filteredUpts } : y;
+    });
+
+    localStorage.setItem(YAYASAN_STORAGE_KEY, JSON.stringify(updatedYayasans));
+  } catch (e) {
+    console.warn('[BranchService] Gagal sinkronisasi pondok ke Yayasan lokal:', e);
+  }
+};
+
+const enrichLocalBranchWithYayasan = (item) => {
+  if (!item) return item;
+  const targetId = item.kanwilId || item.YayasanId;
+  if (!targetId) return item;
+  const y = readLocalYayasansRaw().find((k) => String(k.id) === String(targetId));
+  if (!y) return item;
+  return {
+    ...item,
+    kanwilId: y.id,
+    kanwilName: y.name,
+    YayasanId: y.id,
+    YayasanName: y.name,
+    kanwil: { id: y.id, name: y.name },
+    Yayasan: { id: y.id, name: y.name },
+  };
+};
+
+/**
+ * Login fallback untuk akun Pimpinan Pondok yang dibuat saat backend belum tersedia.
+ * Mengembalikan null jika email tidak terdaftar di data pondok lokal.
+ */
+export const authenticateLocalPondok = async (identifier, password) => {
+  const email = String(identifier || '').trim().toLowerCase();
+  const item = readLocalBranches().find(
+    (b) => (b.headEmail || b.adminEmail || '').toLowerCase() === email
+  );
+  if (!item) return null;
+
+  if (!item.passwordHash) {
+    const err = new Error('Akun Pimpinan Pondok ini belum memiliki password lokal. Edit pondok atau hubungi Superadmin.');
+    err.status = 403;
+    throw err;
+  }
+  if ((await hashLocalPassword(password)) !== item.passwordHash) {
+    const err = new Error('Email atau password salah');
+    err.status = 401;
+    throw err;
+  }
+  const s = String(item.status || 'Aktif').toLowerCase();
+  if (s === 'nonaktif' || s === 'inactive') {
+    const err = new Error('Pondok Pesantren sedang dinonaktifkan. Hubungi Superadmin.');
+    err.status = 403;
+    throw err;
+  }
+
+  return {
+    token: `mock-jwt-token-pondok-${item.id}-${Date.now()}`,
+    user: {
+      id: `local-pimpinan-${item.id}`,
+      name: item.headName || `Pimpinan ${item.name}`,
+      email: item.headEmail || item.adminEmail,
+      phone: item.headPhone || item.phone || null,
+      role: 'kepala_upt',
+      branchId: item.id,
+      branchName: item.name,
+      branch: { id: item.id, name: item.name, location: item.location },
+    },
+  };
+};
 
 /**
  * Mapper fleksibel untuk menstandarisasi data cabang dari respons backend atau mock
@@ -16,27 +155,33 @@ export const mapBranchItem = (item) => {
     ? Boolean(item.isActive) 
     : (rawStatus === 'ACTIVE' || rawStatus === 'AKTIF');
 
-  const kanwilObj = item.kanwil || null;
-  const kanwilName = kanwilObj?.name || item.kanwilName || item.assignedToKanwilName || null;
-  const kanwilId = item.kanwilId || kanwilObj?.id || null;
+  const kanwilObj = item.kanwil || item.Yayasan || null;
+  const kanwilName = kanwilObj?.name || item.kanwilName || item.YayasanName || item.assignedToKanwilName || null;
+  const kanwilId = item.kanwilId || item.YayasanId || kanwilObj?.id || null;
 
   return {
     id: item.id || item._id || item.branchId,
-    name: item.name || item.branchName || 'Cabang Baru',
+    code: item.code || null,
+    name: item.name || item.branchName || 'Pondok Baru',
     location: item.location || item.city || item.address || 'Indonesia',
     province: item.province || null,
     address: item.address || item.location || '-',
     phone: item.phone || item.telephone || item.contact || '-',
     capacity: typeof item.capacity === 'number' ? item.capacity : (Number(item.capacity) || 500),
     inmateCount: typeof item.inmateCount === 'number' ? item.inmateCount : (Number(item.inmatesCount ?? item.inmates ?? item.stats?.totalInmates) || 0),
-    adminCount: typeof item.adminCount === 'number' ? item.adminCount : (Number(item.adminsCount ?? item.totalUsers ?? item.usersCount) || (item.headAdmin ? 1 : 0)),
-    adminEmail: item.adminEmail || item.headAdmin?.email || item.admin?.email || item.email || null,
+    adminCount: typeof item.adminCount === 'number' ? item.adminCount : (Number(item.adminsCount ?? item.totalUsers ?? item.usersCount) || (item.headAdmin || item.headEmail ? 1 : 0)),
+    adminEmail: item.adminEmail || item.headEmail || item.headAdmin?.email || item.admin?.email || item.email || null,
+    headEmail: item.headEmail || item.adminEmail || item.headAdmin?.email || null,
     headName: item.headName || item.headAdmin?.name || null,
+    headPhone: item.headPhone || item.headAdmin?.phone || null,
     status: isActive ? 'Active' : 'Inactive',
     isActive,
     kanwilId,
     kanwil: kanwilObj,
     kanwilName,
+    YayasanId: kanwilId,
+    Yayasan: kanwilObj,
+    YayasanName: kanwilName,
     matchStatus: item.matchStatus || null,
     contractRatePerSecond: item.contractRatePerSecond !== undefined && item.contractRatePerSecond !== null
       ? Number(item.contractRatePerSecond)
@@ -50,6 +195,12 @@ export const mapBranchItem = (item) => {
     kantinSharePercentage: item.kantinSharePercentage !== undefined && item.kantinSharePercentage !== null
       ? Number(item.kantinSharePercentage)
       : null,
+    sharePondokPercent: item.sharePondokPercent !== undefined && item.sharePondokPercent !== null
+      ? Number(item.sharePondokPercent)
+      : (item.shareKoperasiPercent !== undefined && item.shareKoperasiPercent !== null ? Number(item.shareKoperasiPercent) : null),
+    shareDeveloperPercent: item.shareDeveloperPercent !== undefined && item.shareDeveloperPercent !== null
+      ? Number(item.shareDeveloperPercent)
+      : (item.shareVendorPercent !== undefined && item.shareVendorPercent !== null ? Number(item.shareVendorPercent) : null),
     shareKepalaUptPercent: item.shareKepalaUptPercent !== undefined && item.shareKepalaUptPercent !== null
       ? Number(item.shareKepalaUptPercent)
       : null,
@@ -81,9 +232,10 @@ export const buildCreateBranchPayload = (branchData, adminData) => {
     else if (s === 'inactive' || s === 'nonaktif') statusVal = 'Nonaktif';
   }
 
-  const defaultHeadName = branchData.headName?.trim() || `Kepala ${branchData.name?.trim() || 'UPT'}`;
+  const defaultHeadName = branchData.headName?.trim() || `Pimpinan ${branchData.name?.trim() || 'Pondok'}`;
   const emailVal = adminData?.email?.trim() || branchData.headEmail?.trim() || '';
   const passwordVal = adminData?.password || branchData.headPassword || '';
+  const rawKanwilId = branchData.kanwilId || branchData.YayasanId;
 
   const payload = {
     name: branchData.name?.trim(),
@@ -101,9 +253,15 @@ export const buildCreateBranchPayload = (branchData, adminData) => {
       email: emailVal,
       password: passwordVal,
     },
-    ...(branchData.kanwilId && String(branchData.kanwilId).trim() ? { kanwilId: String(branchData.kanwilId).trim() } : {}),
+    ...(rawKanwilId && String(rawKanwilId).trim() ? { kanwilId: String(rawKanwilId).trim() } : {}),
     ...(branchData.contractRatePerSecond !== undefined && branchData.contractRatePerSecond !== ''
       ? { contractRatePerSecond: Number(branchData.contractRatePerSecond) }
+      : {}),
+    ...(branchData.sharePondokPercent !== undefined && branchData.sharePondokPercent !== ''
+      ? { sharePondokPercent: Number(branchData.sharePondokPercent) }
+      : {}),
+    ...(branchData.shareDeveloperPercent !== undefined && branchData.shareDeveloperPercent !== ''
+      ? { shareDeveloperPercent: Number(branchData.shareDeveloperPercent) }
       : {}),
     ...(branchData.shareKepalaUptPercent !== undefined ? { shareKepalaUptPercent: Number(branchData.shareKepalaUptPercent) } : {}),
     ...(branchData.shareKoperasiPercent !== undefined ? { shareKoperasiPercent: Number(branchData.shareKoperasiPercent) } : {}),
@@ -243,31 +401,20 @@ export const getBranches = async ({ search = '', page = 1, limit = 20 } = {}) =>
       logout();
       throw error;
     }
-    console.log('[BranchService] Beralih ke data UPT Kanwil terdaftar:', error?.message || error);
+    console.log('[BranchService] Backend belum terhubung, memakai data Pondok Pesantren lokal:', error?.message || error);
     try {
-      const { getAllAvailableUptsForSuperadmin } = await import('./kanwilService');
-      const kanwilUpts = await getAllAvailableUptsForSuperadmin();
-      let filtered = kanwilUpts.map((u) => ({
-        id: u.id,
-        name: u.name,
-        location: u.city || u.location || 'Indonesia',
-        address: u.address || '-',
-        phone: u.phone || '-',
-        capacity: Number(u.capacity) || 1000,
-        inmateCount: Number(u.inmateCount) || 0,
-        adminCount: 1,
-        adminEmail: null,
-        headName: `Kepala ${u.name}`,
-        status: u.status === 'Active' || u.status === 'Aktif' ? 'Active' : 'Inactive',
-        isActive: u.status === 'Active' || u.status === 'Aktif',
-        createdAt: new Date().toISOString(),
-        isMock: true,
-      }));
+      let filtered = readLocalBranches()
+        .map(enrichLocalBranchWithYayasan)
+        .map(mapBranchItem)
+        .filter(Boolean);
 
       if (search && search.trim()) {
         const s = search.toLowerCase();
         filtered = filtered.filter(
-          (b) => (b.name && b.name.toLowerCase().includes(s)) || (b.location && b.location.toLowerCase().includes(s))
+          (b) =>
+            (b.name && b.name.toLowerCase().includes(s)) ||
+            (b.location && b.location.toLowerCase().includes(s)) ||
+            (b.YayasanName && b.YayasanName.toLowerCase().includes(s))
         );
       }
 
@@ -313,6 +460,15 @@ export const getBranchById = async (id) => {
       logout();
       throw error;
     }
+    if (isOfflineError(error)) {
+      const found = readLocalBranches().find((b) => String(b.id) === String(id));
+      if (found) {
+        return mapBranchItem(enrichLocalBranchWithYayasan(found));
+      }
+      const notFoundErr = new Error('Pondok Pesantren tidak ditemukan.');
+      notFoundErr.status = 404;
+      throw notFoundErr;
+    }
     console.log(`[BranchService] Gagal memuat detail cabang (${id}):`, error?.message || error);
     throw error;
   }
@@ -332,6 +488,67 @@ export const createBranch = async (data) => {
     if (error?.status === 401) {
       logout();
       throw error;
+    }
+    if (isOfflineError(error)) {
+      const list = readLocalBranches();
+      const name = (data.name || '').trim();
+      const email = (data.headEmail || data.admin?.email || '').trim().toLowerCase();
+
+      const dupName = list.find((b) => (b.name || '').toLowerCase() === name.toLowerCase());
+      if (dupName) {
+        const err = new Error(`Pondok Pesantren "${name}" sudah terdaftar.`);
+        err.status = 400;
+        throw err;
+      }
+
+      const dupEmail = email && list.find((b) => (b.headEmail || b.adminEmail || '').toLowerCase() === email);
+      if (dupEmail) {
+        const err = new Error(`Email ${email} sudah dipakai oleh ${dupEmail.name}.`);
+        err.status = 400;
+        throw err;
+      }
+
+      const rawPassword = data.headPassword || data.admin?.password || '';
+      const passwordHash = rawPassword ? await hashLocalPassword(rawPassword) : null;
+      const now = new Date().toISOString();
+      const kanwilId = data.kanwilId || data.YayasanId || null;
+
+      const saved = enrichLocalBranchWithYayasan({
+        id: `local-pondok-${Date.now()}`,
+        code: `PP-${(list.length + 1).toString().padStart(3, '0')}`,
+        name,
+        location: (data.location || data.city || '').trim(),
+        province: data.province || null,
+        address: (data.address || '').trim(),
+        phone: (data.phone || '').trim(),
+        capacity: Number(data.capacity) || 500,
+        inmateCount: 0,
+        adminCount: 1,
+        status: data.status || 'Aktif',
+        headName: (data.headName || data.admin?.name || `Pimpinan ${name}`).trim(),
+        headEmail: email,
+        adminEmail: email,
+        headPhone: (data.headPhone || data.phone || '').trim(),
+        passwordHash,
+        kanwilId,
+        YayasanId: kanwilId,
+        contractRatePerSecond: data.contractRatePerSecond !== undefined ? Number(data.contractRatePerSecond) : 15,
+        sharePondokPercent: data.sharePondokPercent !== undefined ? Number(data.sharePondokPercent) : (data.shareKoperasiPercent !== undefined ? Number(data.shareKoperasiPercent) : 50),
+        shareDeveloperPercent: data.shareDeveloperPercent !== undefined ? Number(data.shareDeveloperPercent) : (data.shareVendorPercent !== undefined ? Number(data.shareVendorPercent) : 50),
+        shareKoperasiPercent: data.shareKoperasiPercent !== undefined ? Number(data.shareKoperasiPercent) : 50,
+        shareVendorPercent: data.shareVendorPercent !== undefined ? Number(data.shareVendorPercent) : 50,
+        shareKepalaUptPercent: 0,
+        shareInkopasindoPercent: 0,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      list.push(saved);
+      writeLocalBranches(list);
+      syncBranchToLocalYayasan(saved);
+
+      const view = mapBranchItem(saved);
+      return { data: view, id: view.id, branch: view };
     }
     console.log('[BranchService] Gagal tambah cabang:', error?.message || error);
     throw error;
@@ -365,6 +582,12 @@ export const updateBranch = async (id, data) => {
   if (data.contractRatePerSecond !== undefined) {
     payload.contractRatePerSecond = Number(data.contractRatePerSecond);
   }
+  if (data.sharePondokPercent !== undefined) {
+    payload.sharePondokPercent = Number(data.sharePondokPercent);
+  }
+  if (data.shareDeveloperPercent !== undefined) {
+    payload.shareDeveloperPercent = Number(data.shareDeveloperPercent);
+  }
   if (data.shareKepalaUptPercent !== undefined) {
     payload.shareKepalaUptPercent = Number(data.shareKepalaUptPercent);
   }
@@ -380,6 +603,14 @@ export const updateBranch = async (id, data) => {
   if (data.kanwilId !== undefined) {
     payload.kanwilId = data.kanwilId;
   }
+  if (data.headName !== undefined) {
+    payload.headName = String(data.headName).trim();
+  }
+  if (data.headEmail !== undefined && String(data.headEmail).trim()) {
+    const cleanEmail = String(data.headEmail).trim().toLowerCase();
+    payload.headEmail = cleanEmail;
+    payload.adminEmail = cleanEmail;
+  }
 
   const endpoint = BRANCH_DETAIL_ENDPOINT(id);
   try {
@@ -392,6 +623,43 @@ export const updateBranch = async (id, data) => {
     if (error?.status === 401) {
       logout();
       throw error;
+    }
+    if (isOfflineError(error)) {
+      const list = readLocalBranches();
+      const idx = list.findIndex((b) => String(b.id) === String(id));
+      if (idx < 0) {
+        const err = new Error('Data Pondok Pesantren tidak ditemukan.');
+        err.status = 404;
+        throw err;
+      }
+
+      if (payload.name) {
+        const dup = list.find((b) => String(b.id) !== String(id) && (b.name || '').toLowerCase() === payload.name.toLowerCase());
+        if (dup) {
+          const err = new Error(`Pondok Pesantren "${payload.name}" sudah terdaftar.`);
+          err.status = 400;
+          throw err;
+        }
+      }
+
+      if (payload.headEmail) {
+        const dupEmail = list.find((b) => String(b.id) !== String(id) && (b.headEmail || b.adminEmail || '').toLowerCase() === payload.headEmail);
+        if (dupEmail) {
+          const err = new Error(`Email ${payload.headEmail} sudah dipakai oleh ${dupEmail.name}.`);
+          err.status = 400;
+          throw err;
+        }
+      }
+
+      const updated = enrichLocalBranchWithYayasan({
+        ...list[idx],
+        ...payload,
+        updatedAt: new Date().toISOString(),
+      });
+      list[idx] = updated;
+      writeLocalBranches(list);
+      syncBranchToLocalYayasan(updated);
+      return { data: mapBranchItem(updated) };
     }
     console.log(`[BranchService] Gagal ubah cabang (${id}):`, error?.message || error);
     throw error;
@@ -428,6 +696,24 @@ export const updateBranchStatus = async (id, statusOrIsActive) => {
       logout();
       throw error;
     }
+    if (isOfflineError(error)) {
+      const list = readLocalBranches();
+      const idx = list.findIndex((b) => String(b.id) === String(id));
+      if (idx < 0) {
+        const err = new Error('Data Pondok Pesantren tidak ditemukan.');
+        err.status = 404;
+        throw err;
+      }
+      const updated = {
+        ...list[idx],
+        status: statusPayload,
+        updatedAt: new Date().toISOString(),
+      };
+      list[idx] = updated;
+      writeLocalBranches(list);
+      syncBranchToLocalYayasan(updated);
+      return { data: mapBranchItem(updated) };
+    }
     console.log(`[BranchService] Gagal ubah status cabang (${id}):`, error?.message || error);
     throw error;
   }
@@ -450,6 +736,18 @@ export const deleteBranch = async (id) => {
       logout();
       throw error;
     }
+    if (isOfflineError(error)) {
+      const list = readLocalBranches();
+      const target = list.find((b) => String(b.id) === String(id));
+      if (!target) {
+        const err = new Error('Data Pondok Pesantren tidak ditemukan.');
+        err.status = 404;
+        throw err;
+      }
+      writeLocalBranches(list.filter((b) => String(b.id) !== String(id)));
+      syncBranchToLocalYayasan(target, true);
+      return { success: true };
+    }
     console.log(`[BranchService] Gagal menghapus cabang (${id}):`, error?.message || error);
     throw error;
   }
@@ -460,6 +758,7 @@ export default {
   BRANCH_DETAIL_ENDPOINT,
   mapBranchItem,
   buildCreateBranchPayload,
+  authenticateLocalPondok,
   getBranches,
   getBranchById,
   createBranch,

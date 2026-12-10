@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Printer, ArrowLeft, User, ShoppingBag, Ticket } from 'lucide-react';
 import { formatRupiah, formatTanggal } from '../../utils/formatKopontren';
@@ -22,14 +22,14 @@ export default function StrukTransaksi({ transaksi }) {
       <div className="no-print flex items-center justify-between mb-4">
         <Link
           to="/kopontren"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#1565C0] transition"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#0D7A73] transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Paket</span>
         </Link>
         <Link
           to="/kopontren/riwayat"
-          className="text-xs font-semibold text-[#1565C0] hover:underline"
+          className="text-xs font-semibold text-[#0D7A73] hover:underline"
         >
           Lihat Riwayat Transaksi &rarr;
         </Link>
@@ -53,8 +53,8 @@ export default function StrukTransaksi({ transaksi }) {
 
             {/* Blok Kode Voucher */}
             {transaksi.kodeVoucher && (
-              <div className="struk-voucher-box w-full mt-4 p-4 sm:p-5 rounded-2xl border-[3px] border-[#0D47A1] bg-[#EAF2FF] text-center shadow-xs">
-                <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#0D47A1]">
+              <div className="struk-voucher-box w-full mt-4 p-4 sm:p-5 rounded-2xl border-[3px] border-[#0A5A55] bg-teal-50 text-center shadow-xs">
+                <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#0A5A55]">
                   KODE VOUCHER ANDA
                 </p>
                 <div
@@ -149,12 +149,12 @@ export default function StrukTransaksi({ transaksi }) {
               </span>
             </div>
 
-            <div className="flex items-center justify-between bg-blue-50/70 p-4 rounded-2xl border border-blue-100 mt-2">
+            <div className="flex items-center justify-between bg-teal-50/70 p-4 rounded-2xl border border-teal-100 mt-2">
               <div>
                 <span className="text-xs uppercase font-bold text-slate-500">Total Pembayaran</span>
                 <p className="text-[11px] text-slate-400">Termasuk PPN 11%</p>
               </div>
-              <span className="text-2xl font-black text-[#1565C0]">
+              <span className="text-2xl font-black text-[#0D7A73]">
                 {formatRupiah(total)}
               </span>
             </div>
@@ -251,7 +251,7 @@ export default function StrukTransaksi({ transaksi }) {
           <button
             type="button"
             onClick={handleCetak}
-            className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-[#1565C0] hover:bg-[#0D47A1] text-white font-bold text-sm rounded-xl shadow-sm transition cursor-pointer"
+            className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-[#0D7A73] hover:bg-[#0A5A55] text-white font-bold text-sm rounded-xl shadow-sm transition cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Cetak Struk</span>
@@ -260,7 +260,7 @@ export default function StrukTransaksi({ transaksi }) {
           {transaksi.kodeVoucher && (
             <Link
               to={`/kopontren/voucher/${transaksi.id}`}
-              className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-blue-50 hover:bg-blue-100 text-[#1565C0] font-bold text-sm rounded-xl border border-blue-200 shadow-2xs transition text-center"
+              className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-teal-50 hover:bg-teal-100 text-[#0D7A73] font-bold text-sm rounded-xl border border-teal-200 shadow-2xs transition text-center"
             >
               <Ticket className="w-4 h-4" />
               <span>Lihat Voucher KBU</span>

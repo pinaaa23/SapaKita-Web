@@ -159,11 +159,11 @@ export function useBlokirTagihan() {
 
     const handleUpdate = () => checkBlokir();
     window.addEventListener('canteen_topup_changed', handleUpdate);
-    window.addEventListener('pascall_billing_updated', handleUpdate);
+    window.addEventListener('sapakita_billing_updated', handleUpdate);
 
     return () => {
       window.removeEventListener('canteen_topup_changed', handleUpdate);
-      window.removeEventListener('pascall_billing_updated', handleUpdate);
+      window.removeEventListener('sapakita_billing_updated', handleUpdate);
     };
   }, [checkBlokir]);
 

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Volume2, 
@@ -294,7 +294,7 @@ export default function YayasanCalls() {
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Cari Santri, keluarga, nomor, atau Kampus..."
+                    placeholder="Cari santri, wali santri, nomor, atau pondok..."
                     className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                   {searchInput && (
@@ -311,7 +311,7 @@ export default function YayasanCalls() {
                 {/* Dropdown Filters */}
                 <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                   
-                  {/* Filter Kampus (Baru) */}
+                  {/* Filter Pondok */}
                   <div className="relative">
                     <select
                       value={branchFilter}
@@ -321,7 +321,7 @@ export default function YayasanCalls() {
                       }}
                       className="appearance-none pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer transition-all"
                     >
-                      <option value="All">Semua Kampus</option>
+                      <option value="All">Semua Pondok</option>
                       {branches.map((b) => (
                         <option key={b.id} value={b.id}>
                           {b.name}
@@ -472,7 +472,7 @@ export default function YayasanCalls() {
                 <thead>
                   <tr className="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="py-3.5 pl-5 pr-3 whitespace-nowrap w-[18%]">Tanggal &amp; Waktu</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap w-[20%]">Kampus Asal</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap w-[20%]">Pondok Asal</th>
                     <th className="py-3.5 px-3 w-[22%]">Santri &amp; Tujuan</th>
                     <th className={`py-3.5 px-3 whitespace-nowrap w-[16%] ${isSplitView ? 'hidden' : 'table-cell'}`}>Durasi &amp; Biaya</th>
                     <th className="py-3.5 px-3 text-center whitespace-nowrap w-[12%]">Status</th>
@@ -498,13 +498,13 @@ export default function YayasanCalls() {
                       const isSelected = selectedRecording?.id === call.id;
                       const isAnswered = call.status === 'Answered' || call.status === 'Terjawab';
                       const { date, time } = formatDate(call.date);
-                      const KampusDisplayName = call.branch?.name || call.branchName || branchMap[call.branch?.id || call.branchId] || 'Kampus Pemasyarakatan';
+                      const pondokDisplayName = call.branch?.name || call.branchName || branchMap[call.branch?.id || call.branchId] || 'Pondok Pesantren';
 
                       return (
                         <tr
                           key={call.id}
                           className={`transition-colors ${
-                            isSelected ? 'bg-blue-50/70 border-l-4 border-l-primary' : 'hover:bg-slate-50/60'
+                            isSelected ? 'bg-teal-50/70 border-l-4 border-l-[#0D7A73]' : 'hover:bg-slate-50/60'
                           }`}
                         >
                           {/* Tanggal & Waktu */}
@@ -513,12 +513,12 @@ export default function YayasanCalls() {
                             <p className="text-[11px] text-slate-400 font-mono">{time}</p>
                           </td>
 
-                          {/* Kolom Kampus Asal (Spesifik Yayasan) */}
+                          {/* Kolom Pondok Asal */}
                           <td className="py-3.5 px-3">
                             <div className="flex items-center gap-1.5">
-                              <Building2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                              <span className="font-bold text-slate-800 line-clamp-1" title={KampusDisplayName}>
-                                {KampusDisplayName}
+                              <Building2 className="w-3.5 h-3.5 text-[#0D7A73] shrink-0" />
+                              <span className="font-bold text-slate-800 line-clamp-1" title={pondokDisplayName}>
+                                {pondokDisplayName}
                               </span>
                             </div>
                           </td>
@@ -640,7 +640,7 @@ export default function YayasanCalls() {
           </div>
         </div>
 
-        {/* Audio Player Panel (Split View seperti Pimpinan Kampus) */}
+        {/* Audio Player Panel (Split View) */}
         {isSplitView && (
           <div className="w-full lg:w-[35%] shrink-0 sticky top-4 animate-in slide-in-from-right-4 duration-300">
             <AudioPlayerPanel
@@ -665,7 +665,7 @@ export default function YayasanCalls() {
                 <div>
                   <h3 className="text-sm font-bold text-slate-800">Transkrip Percakapan Panggilan</h3>
                   <p className="text-[11px] text-slate-400">
-                    {transcriptModalCall.inmateName} • {transcriptModalCall.branchName || branchMap[transcriptModalCall.branchId] || 'Kampus Pesantren'}
+                    {transcriptModalCall.inmateName} • {transcriptModalCall.branchName || branchMap[transcriptModalCall.branchId] || 'Pondok Pesantren'}
                   </p>
                 </div>
               </div>
@@ -725,7 +725,7 @@ export default function YayasanCalls() {
                     time: formatDate(transcriptModalCall.date).time,
                     duration: formatDuration(transcriptModalCall.durationSeconds),
                     transcript: transcriptModalCall.transcript,
-                    KampusName: transcriptModalCall.branchName || branchMap[transcriptModalCall.branchId] || YayasanName,
+                    uptName: transcriptModalCall.branchName || branchMap[transcriptModalCall.branchId] || YayasanName,
                   })}
                   className="px-3 py-1.5 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm"
                 >

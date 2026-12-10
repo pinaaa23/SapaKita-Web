@@ -219,8 +219,8 @@ export default function TagihanPage() {
     document.addEventListener('visibilitychange', handleVisibility);
 
     // 3. Event listener sinkronisasi internal & storage (antar-tab)
-    window.addEventListener('pascall_billing_updated', handleUpdate);
-    window.addEventListener('pascall_contract_changed', handleUpdate);
+    window.addEventListener('sapakita_billing_updated', handleUpdate);
+    window.addEventListener('sapakita_contract_changed', handleUpdate);
     window.addEventListener('canteen_topup_changed', handleUpdate);
     window.addEventListener('canteen_transaction_saved', handleUpdate);
     window.addEventListener('finance_billing_updated', handleUpdate);
@@ -230,8 +230,8 @@ export default function TagihanPage() {
       clearInterval(pollingInterval);
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('pascall_billing_updated', handleUpdate);
-      window.removeEventListener('pascall_contract_changed', handleUpdate);
+      window.removeEventListener('sapakita_billing_updated', handleUpdate);
+      window.removeEventListener('sapakita_contract_changed', handleUpdate);
       window.removeEventListener('canteen_topup_changed', handleUpdate);
       window.removeEventListener('canteen_transaction_saved', handleUpdate);
       window.removeEventListener('finance_billing_updated', handleUpdate);
@@ -493,8 +493,8 @@ export default function TagihanPage() {
       return {
         key: 'IN_PROGRESS',
         label: 'Bulan Berjalan (Akumulasi)',
-        badgeBg: 'bg-blue-500/20 text-blue-200 border-blue-400/30',
-        textColor: 'text-blue-200',
+        badgeBg: 'bg-teal-500/20 text-teal-200 border-teal-400/30',
+        textColor: 'text-teal-200',
         icon: Clock,
       };
     }
@@ -604,7 +604,7 @@ export default function TagihanPage() {
         accountHolder: financeSetting.accountHolder,
       } : (() => {
         try {
-          const local = localStorage.getItem('pascall_finance_payment_settings');
+          const local = localStorage.getItem('sapakita_finance_payment_settings');
           return local ? JSON.parse(local) : null;
         } catch {
           return null;
@@ -675,12 +675,12 @@ export default function TagihanPage() {
       {/* Toolbar Filter & Cetak (Responsif) */}
       <div className="mb-6 bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Receipt className="w-4 h-4 text-blue-600 shrink-0" />
+          <Receipt className="w-4 h-4 text-[#0D7A73] shrink-0" />
           <span className="text-xs font-bold text-slate-800">
             Periode Tagihan Terpilih
           </span>
           {isRefreshing && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 ml-2 animate-pulse">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0D7A73] ml-2 animate-pulse">
               <RefreshCw className="w-3 h-3 animate-spin" />
               Sinkronisasi...
             </span>
@@ -1061,7 +1061,7 @@ export default function TagihanPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari ID, nama Santri, atau identitas..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73]"
               />
             </div>
           )}
@@ -1094,7 +1094,7 @@ export default function TagihanPage() {
                   {isLoadingCalls ? (
                     <tr>
                       <td colSpan="8" className="py-12 text-center text-slate-400">
-                        <RefreshCw className="w-5 h-5 text-blue-500 animate-spin mx-auto mb-2" />
+                        <RefreshCw className="w-5 h-5 text-[#0D7A73] animate-spin mx-auto mb-2" />
                         <span>Memuat rincian transaksi penjualan voucher...</span>
                       </td>
                     </tr>
@@ -1121,7 +1121,7 @@ export default function TagihanPage() {
                       const durSec = Number(call.durationSeconds || 0);
 
                       return (
-                        <tr key={call.id} className="hover:bg-blue-50/40 transition-colors">
+                        <tr key={call.id} className="hover:bg-teal-50/40 transition-colors">
                           <td className="py-3 px-4 font-mono font-bold text-slate-800">{call.id}</td>
                           <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
                             {new Date(call.createdAt).toLocaleString('id-ID', {
@@ -1132,8 +1132,8 @@ export default function TagihanPage() {
                             })}
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="font-mono font-bold text-blue-700 bg-blue-50/80 px-2.5 py-1 rounded-lg border border-blue-200/80 inline-flex items-center gap-1">
-                              <Ticket className="w-3 h-3 text-blue-500" />
+                            <span className="font-mono font-bold text-[#0D7A73] bg-teal-50/80 px-2.5 py-1 rounded-lg border border-teal-200/80 inline-flex items-center gap-1">
+                              <Ticket className="w-3 h-3 text-[#0D7A73]" />
                               {call.kodeVoucher || String(call.id).slice(-8).toUpperCase()}
                             </span>
                           </td>
@@ -1154,7 +1154,7 @@ export default function TagihanPage() {
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-1.5">
-                              <span className="w-5 h-5 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                              <span className="w-5 h-5 rounded-md bg-teal-50 text-[#0D7A73] flex items-center justify-center shrink-0">
                                 <Ticket className="w-3 h-3" />
                               </span>
                               <div>
@@ -1197,10 +1197,10 @@ export default function TagihanPage() {
                       <td colSpan="6" className="py-3.5 px-4 text-slate-700">
                         Total Akumulasi Periode {monthOptions[selectedMonth - 1]?.label} {selectedYear}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-blue-900 font-black whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-mono text-[#0A5A55] font-black whitespace-nowrap">
                         {Number(totalSecondsAll || 0).toLocaleString('id-ID')} Detik
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-[#1565C0] font-black text-sm whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-mono text-[#0D7A73] font-black text-sm whitespace-nowrap">
                         {isContractConfigured && newTotalTagihan !== null
                           ? formatRupiah(newTotalTagihan)
                           : '-'}
@@ -1268,7 +1268,7 @@ export default function TagihanPage() {
                 {isLoading ? (
                   <tr>
                     <td colSpan="7" className="py-12 text-center text-slate-400">
-                      <RefreshCw className="w-5 h-5 text-blue-500 animate-spin mx-auto mb-2" />
+                      <RefreshCw className="w-5 h-5 text-[#0D7A73] animate-spin mx-auto mb-2" />
                       <span>Memuat riwayat pembayaran...</span>
                     </td>
                   </tr>
@@ -1323,7 +1323,7 @@ export default function TagihanPage() {
                         <td className="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">
                           {periodLabel}
                         </td>
-                        <td className="py-3 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono font-bold text-[#0D7A73] whitespace-nowrap">
                           {invoiceNum}
                         </td>
                         <td className="py-3 px-4 text-right font-black text-slate-900 font-mono whitespace-nowrap">
@@ -1362,7 +1362,7 @@ export default function TagihanPage() {
                             <button
                               type="button"
                               onClick={() => setPreviewProofItem(p)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#0D7A73] font-bold text-xs transition cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Lihat Bukti</span>
@@ -1421,7 +1421,7 @@ export default function TagihanPage() {
                       href={resolveImageUrl(previewProofItem.proofUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0D7A73] hover:bg-[#0A5A55] text-white font-bold text-xs rounded-xl transition"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Buka Dokumen PDF</span>

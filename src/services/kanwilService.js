@@ -230,10 +230,54 @@ export const getUnassignedBranches = async () => {
  * Superadmin menetapkan Provinsi baku dan Kanwil untuk UPT tertentu
  */
 export const assignBranchKanwil = async (branchId, { province, kanwilId, reason }) => {
-  return await apiFetch(`/api/branches/${branchId}/assign-kanwil`, {
-    method: 'POST',
-    body: JSON.stringify({ province, kanwilId, reason }),
-  });
+  try {
+    return await apiFetch(`/api/branches/${branchId}/assign-kanwil`, {
+      method: 'POST',
+      body: JSON.stringify({ province, kanwilId, reason }),
+    });
+  } catch (err) {
+    if (!isOfflineError(err)) throw err;
+    const rawBranches = localStorage.getItem('sapakita_pondok_v1');
+    const branches = rawBranches ? JSON.parse(rawBranches) : [];
+    const target = Array.isArray(branches) ? branches.find((b) => String(b.id) === String(branchId)) : null;
+    if (!target) {
+      throw new Error('Data Pondok Pesantren tidak ditemukan di penyimpanan lokal.');
+    }
+
+    const yayasans = readLocalYayasan();
+    const targetYayasan = yayasans.find((k) => String(k.id) === String(kanwilId));
+    target.kanwilId = kanwilId;
+    target.YayasanId = kanwilId;
+    target.kanwilName = targetYayasan?.name || null;
+    target.YayasanName = targetYayasan?.name || null;
+    if (province) target.province = province;
+    target.updatedAt = new Date().toISOString();
+    localStorage.setItem('sapakita_pondok_v1', JSON.stringify(branches));
+
+    const uptSummary = {
+      id: target.id,
+      name: target.name,
+      city: target.location || target.city || '-',
+      province: target.province || '-',
+      address: target.address || '-',
+      phone: target.phone || '-',
+      status: target.status || 'Aktif',
+      capacity: Number(target.capacity) || 500,
+      inmateCount: Number(target.inmateCount) || 0,
+      headName: target.headName || 'Belum Ditentukan',
+      headEmail: target.headEmail || target.adminEmail || '-',
+      headPhone: target.headPhone || target.phone || '-',
+    };
+    const nextYayasans = yayasans.map((y) => {
+      const cleaned = (y.assignedUpts || []).filter((u) => String(u.id) !== String(branchId));
+      if (String(y.id) === String(kanwilId)) {
+        return { ...y, assignedUpts: [...cleaned, uptSummary], updatedAt: new Date().toISOString() };
+      }
+      return { ...y, assignedUpts: cleaned };
+    });
+    writeLocalYayasan(nextYayasans);
+    return { success: true, data: target };
+  }
 };
 
 /**
@@ -346,6 +390,27 @@ export const getAllAvailableUptsForSuperadmin = async (currentKanwilId = null) =
       };
     });
   } catch (err) {
+    if (isOfflineError(err)) {
+      try {
+        const raw = localStorage.getItem('sapakita_pondok_v1');
+        const branches = raw ? JSON.parse(raw) : [];
+        const yayasans = readLocalYayasan();
+        return (Array.isArray(branches) ? branches : []).map((u) => {
+          const yId = u.kanwilId || u.YayasanId || null;
+          const yObj = yId ? yayasans.find((k) => String(k.id) === String(yId)) : null;
+          const isAssignedToOther = Boolean(yId && yId !== currentKanwilId);
+          return {
+            ...u,
+            kanwilId: yId,
+            isAssignedToOther,
+            assignedToKanwilName: yObj?.name || u.kanwilName || u.YayasanName || null,
+            isAssignedToCurrent: Boolean(currentKanwilId && yId === currentKanwilId),
+          };
+        });
+      } catch {
+        return [];
+      }
+    }
     console.error('[KanwilService] Error fetching branches from API:', err);
     return [];
   }
@@ -477,6 +542,29 @@ export const getKanwilDashboardSummary = async (kanwilId) => {
       branches: data.branches || [],
     };
   } catch (err) {
+    if (isOfflineError(err)) {
+      const branchRes = await getKanwilBranches(kanwilId, { limit: 200 });
+      const branchList = branchRes.items || [];
+      const activeCount = branchList.filter((b) => b.status === 'Aktif' || b.status === 'Active').length;
+      const totalSantri = branchList.reduce((sum, b) => sum + (Number(b.inmateCount) || 0), 0);
+      return {
+        totalCalls: 0,
+        totalRevenue: 0,
+        activeBranches: activeCount,
+        totalUpts: branchList.length,
+        totalInmates: totalSantri,
+        totalWbps: totalSantri,
+        successRate: branchList.length > 0 ? 100 : 0,
+        callsGrowth: 0,
+        revenueGrowth: 0,
+        branchesGrowth: 0,
+        successRateGrowth: 0,
+        avgCallDurationSeconds: 0,
+        revenueTrend: [],
+        callVolume: [],
+        branches: branchList,
+      };
+    }
     console.error('[KanwilService] Error fetching dashboard summary:', err);
     return {
       totalCalls: 0,
@@ -529,6 +617,43 @@ export const getKanwilBranches = async (kanwilId, params = {}) => {
       totalPages: res.pagination?.totalPages || 1,
     };
   } catch (err) {
+    if (isOfflineError(err)) {
+      try {
+        const raw = localStorage.getItem('sapakita_pondok_v1');
+        const all = raw ? JSON.parse(raw) : [];
+        let list = Array.isArray(all) ? all : [];
+        if (kanwilId) {
+          list = list.filter((u) => String(u.kanwilId || u.YayasanId || '') === String(kanwilId));
+        }
+        if (params.search) {
+          const q = params.search.toLowerCase();
+          list = list.filter((u) => (u.name || '').toLowerCase().includes(q) || (u.location || '').toLowerCase().includes(q));
+        }
+        if (params.status && params.status !== 'All') {
+          const wantActive = params.status === 'Active' || params.status === 'Aktif';
+          list = list.filter((u) => {
+            const active = u.status === 'Aktif' || u.status === 'Active';
+            return wantActive ? active : !active;
+          });
+        }
+        const mapped = list.map((u) => ({
+          ...u,
+          location: u.city || u.location || u.province || 'Indonesia',
+          inmateCount: u.inmateCount || 0,
+          status: u.status === 'Aktif' || u.status === 'Active' ? 'Aktif' : 'Nonaktif',
+          province: u.province || '-',
+        }));
+        return {
+          items: mapped,
+          total: mapped.length,
+          page: 1,
+          limit: mapped.length || 20,
+          totalPages: 1,
+        };
+      } catch {
+        return { items: [], total: 0, page: 1, limit: 20, totalPages: 1 };
+      }
+    }
     console.error('[KanwilService] Error fetching kanwil branches:', err);
     return {
       items: [],
@@ -557,13 +682,23 @@ export const createKanwilBranch = async (kanwilId, branchData) => {
     headPhone: branchData.headPhone?.trim() || undefined,
     headPassword: branchData.headPassword || branchData.password || 'password123',
     status: branchData.status === 'Nonaktif' ? 'Nonaktif' : 'Aktif',
+    ...(kanwilId ? { kanwilId } : {}),
   };
 
-  const res = await apiFetch('/api/branches', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return res.data;
+  try {
+    const res = await apiFetch('/api/branches', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return res.data;
+  } catch (err) {
+    if (isOfflineError(err)) {
+      const { createBranch } = await import('./branchService');
+      const created = await createBranch(payload);
+      return created?.data || created;
+    }
+    throw err;
+  }
 };
 
 /**
@@ -641,6 +776,14 @@ export const getKanwilReportSummary = async (kanwilId, period = '30days') => {
       revenueGrowth: summary.revenueGrowth,
       callsGrowth: summary.callsGrowth,
       successRateGrowth: summary.successRateGrowth,
+      pondokBreakdown: upts.map((u) => ({
+        id: u.id,
+        name: u.name,
+        city: u.city,
+        inmateCount: u.inmateCount || 0,
+        capacity: u.capacity,
+        status: u.status,
+      })),
       uptBreakdown: upts.map((u) => ({
         id: u.id,
         name: u.name,

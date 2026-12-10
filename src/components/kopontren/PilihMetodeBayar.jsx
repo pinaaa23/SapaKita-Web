@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Banknote, Check, AlertCircle } from 'lucide-react';
 
 const METODE_LIST = [
@@ -25,7 +25,7 @@ export default function PilihMetodeBayar({ metodeTerpilih, onPilihMetode }) {
               onClick={() => onPilihMetode(m.id)}
               className={`relative flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                 isSelected
-                  ? 'border-[#1565C0] bg-blue-50/50 ring-2 ring-blue-500/20 shadow-xs'
+                  ? 'border-[#0D7A73] bg-teal-50/50 ring-2 ring-[#0D7A73]/20 shadow-xs'
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
               }`}
             >
@@ -39,7 +39,7 @@ export default function PilihMetodeBayar({ metodeTerpilih, onPilihMetode }) {
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-800">{m.nama}</span>
                   {isSelected && (
-                    <div className="w-5 h-5 rounded-full bg-[#1565C0] text-white flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-full bg-[#0D7A73] text-white flex items-center justify-center">
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </div>
                   )}

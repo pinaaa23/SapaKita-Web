@@ -991,19 +991,19 @@ export const exportInvoicePDF = ({
 
     currentY = doc.lastAutoTable.finalY + 8;
 
-    // --- 5. PETUNJUK PEMBAYARAN REKENING PENAMPUNG VENDOR ---
+    // --- 5. PETUNJUK PEMBAYARAN REKENING PENAMPUNG PLATFORM ---
     // Sinkronisasi data rekening dinamis dari bankInfo atau cache
     let resolvedBank = bankInfo;
     if (!resolvedBank && typeof localStorage !== 'undefined') {
       try {
-        const local = localStorage.getItem('pascall_finance_payment_settings');
+        const local = localStorage.getItem('sapakita_finance_payment_settings');
         if (local) resolvedBank = JSON.parse(local);
       } catch { }
     }
 
-    const bankName = resolvedBank?.bankName || 'Bank Mandiri';
-    const accNo = resolvedBank?.accountNumber || '168-00-9988112-7';
-    const accHolder = resolvedBank?.accountHolder || 'PT Station Technology';
+    const bankName = resolvedBank?.bankName || 'Bank Syariah Indonesia (BSI)';
+    const accNo = resolvedBank?.accountNumber || '711-22-3344556-0';
+    const accHolder = resolvedBank?.accountHolder || 'PT SapaKita Solusi Pesantren';
 
     const boxW = pageWidth - margin * 2;
     const boxH = 31;

@@ -170,7 +170,7 @@ export default function ModalPembayaranTagihan({
           reader.onload = (event) => {
             const dataUrl = event.target?.result;
             if (dataUrl) {
-              const rawBillings = localStorage.getItem('pascall_finance_billings_v1');
+              const rawBillings = localStorage.getItem('sapakita_finance_billings_v2');
               if (rawBillings) {
                 const list = JSON.parse(rawBillings);
                 const matchIdx = list.findIndex((b) => b.month === Number(targetMonth) && b.year === Number(targetYear));
@@ -181,7 +181,7 @@ export default function ModalPembayaranTagihan({
                   list[matchIdx].proofUrl = dataUrl;
                   if (!list[matchIdx].proof) list[matchIdx].proof = {};
                   list[matchIdx].proof.proofImage = dataUrl;
-                  localStorage.setItem('pascall_finance_billings_v1', JSON.stringify(list));
+                  localStorage.setItem('sapakita_finance_billings_v2', JSON.stringify(list));
                   window.dispatchEvent(new Event('finance_billing_updated'));
                 }
               }
@@ -195,7 +195,7 @@ export default function ModalPembayaranTagihan({
 
       // Dispatch event agar komponen lain ikut update
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('pascall_billing_updated'));
+        window.dispatchEvent(new CustomEvent('sapakita_billing_updated'));
         window.dispatchEvent(new CustomEvent('canteen_topup_changed'));
         window.dispatchEvent(new Event('finance_billing_updated'));
       }
@@ -222,19 +222,19 @@ export default function ModalPembayaranTagihan({
     // JIKA METODE DIPILIH: QRIS
     if (metodePembayaran === 'QRIS') {
       return (
-        <div className="p-4 bg-gradient-to-br from-indigo-50/90 to-blue-50/70 border border-indigo-200 rounded-2xl space-y-3 text-xs text-slate-700 animate-in fade-in duration-150">
+        <div className="p-4 bg-gradient-to-br from-teal-50/90 to-emerald-50/60 border border-teal-200 rounded-2xl space-y-3 text-xs text-slate-700 animate-in fade-in duration-150">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold text-indigo-900">
-              <QrCode className="w-4.5 h-4.5 text-indigo-600" />
+            <div className="flex items-center gap-2 font-bold text-[#0A5A55]">
+              <QrCode className="w-4.5 h-4.5 text-[#0D7A73]" />
               <span className="text-sm">Scan Barcode QRIS Resmi</span>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-2xs">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0D7A73] text-white shadow-2xs">
               Metode QRIS
             </span>
           </div>
 
           {qrisUrl ? (
-            <div className="p-3.5 bg-white rounded-xl border border-indigo-100 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+            <div className="p-3.5 bg-white rounded-xl border border-teal-100 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
               <div 
                 onClick={() => setPreviewQrisModal(true)}
                 className="relative group shrink-0 cursor-pointer"
@@ -258,21 +258,21 @@ export default function ModalPembayaranTagihan({
                 <button
                   type="button"
                   onClick={() => setPreviewQrisModal(true)}
-                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline cursor-pointer inline-flex items-center gap-1 pt-0.5"
+                  className="text-[11px] font-bold text-[#0D7A73] hover:text-[#0A5A55] underline cursor-pointer inline-flex items-center gap-1 pt-0.5"
                 >
                   <span>Buka Gambar Barcode Ukuran Penuh</span>
                 </button>
               </div>
             </div>
           ) : (
-            <div className="p-4 bg-white rounded-xl border border-dashed border-indigo-200 text-center text-slate-400 text-xs">
+            <div className="p-4 bg-white rounded-xl border border-dashed border-teal-200 text-center text-slate-400 text-xs">
               Gambar barcode QRIS belum diunggah oleh Superadmin. Silakan pilih metode Transfer Bank.
             </div>
           )}
 
-          <div className="space-y-1 text-[11px] text-slate-600 pt-1 border-t border-indigo-100">
+          <div className="space-y-1 text-[11px] text-slate-600 pt-1 border-t border-teal-100">
             <p className="leading-relaxed">
-              1. Nominal bayar: <span className="font-bold font-mono text-indigo-700">{formatRupiah(payableAmount)}</span>.
+              1. Nominal bayar: <span className="font-bold font-mono text-[#0D7A73]">{formatRupiah(payableAmount)}</span>.
             </p>
             <p className="leading-relaxed">
               2. {financeSetting?.instructions || 'Simpan struk transaksi dan unggah bukti transfer pada form di bawah.'}
@@ -284,26 +284,26 @@ export default function ModalPembayaranTagihan({
 
     // JIKA METODE DIPILIH: TRANSFER BANK
     return (
-      <div className="p-4 bg-gradient-to-br from-blue-50/90 to-slate-50/70 border border-blue-200 rounded-2xl space-y-3 text-xs text-slate-700 animate-in fade-in duration-150">
+      <div className="p-4 bg-gradient-to-br from-teal-50/90 to-slate-50/70 border border-teal-200 rounded-2xl space-y-3 text-xs text-slate-700 animate-in fade-in duration-150">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-bold text-blue-900">
-            <CreditCard className="w-4.5 h-4.5 text-blue-600" />
+          <div className="flex items-center gap-2 font-bold text-[#0A5A55]">
+            <CreditCard className="w-4.5 h-4.5 text-[#0D7A73]" />
             <span className="text-sm">Transfer Rekening Penampung Bank</span>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-600 text-white shadow-2xs">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0D7A73] text-white shadow-2xs">
             Metode Transfer Bank
           </span>
         </div>
 
-        <div className="p-3.5 bg-white rounded-xl border border-blue-100 flex items-center justify-between gap-3">
+        <div className="p-3.5 bg-white rounded-xl border border-teal-100 flex items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-blue-100 text-blue-800 rounded">
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-teal-100 text-[#0A5A55] rounded">
                 {bankName}
               </span>
               <span className="text-[11px] text-slate-500">Rekening Resmi Finance</span>
             </div>
-            <p className="text-base font-mono font-black text-blue-950 mt-1.5 tracking-wider select-all">
+            <p className="text-base font-mono font-black text-[#0A5A55] mt-1.5 tracking-wider select-all">
               {accNum}
             </p>
             <p className="text-[11px] text-slate-600 font-medium mt-0.5">
@@ -317,16 +317,16 @@ export default function ModalPembayaranTagihan({
               setCopiedRekening(true);
               setTimeout(() => setCopiedRekening(false), 2000);
             }}
-            className="px-3 py-2 bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-700 rounded-xl text-xs font-bold border border-blue-200 transition flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3 py-2 bg-teal-50 hover:bg-teal-100 active:scale-95 text-[#0D7A73] rounded-xl text-xs font-bold border border-teal-200 transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             {copiedRekening ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedRekening ? 'Tersalin' : 'Salin Rekening'}</span>
           </button>
         </div>
 
-        <div className="space-y-1 text-[11px] text-slate-600 pt-1 border-t border-blue-100">
+        <div className="space-y-1 text-[11px] text-slate-600 pt-1 border-t border-teal-100">
           <p className="leading-relaxed">
-            1. Transfer tepat sesuai nominal tagihan: <span className="font-bold font-mono text-blue-700">{formatRupiah(payableAmount)}</span>.
+            1. Transfer tepat sesuai nominal tagihan: <span className="font-bold font-mono text-[#0D7A73]">{formatRupiah(payableAmount)}</span>.
           </p>
           <p className="leading-relaxed">
             2. {financeSetting?.instructions || 'Simpan struk transfer ATM / Mobile Banking lalu unggah pada form di bawah.'}
@@ -345,7 +345,7 @@ export default function ModalPembayaranTagihan({
         {/* Header Modal */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#1565C0] flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-teal-100 text-[#0D7A73] flex items-center justify-center shadow-2xs">
               <Wallet className="w-4.5 h-4.5" />
             </div>
             <div>
@@ -378,7 +378,7 @@ export default function ModalPembayaranTagihan({
           <div className="p-4 bg-slate-50 rounded-xl space-y-2 text-xs border border-slate-200/80">
             <div className="flex items-center justify-between border-b border-slate-200/60 pb-2 text-slate-700 font-bold">
               <span>Nomor Faktur</span>
-              <span className="font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+              <span className="font-mono text-[#0D7A73] bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                 {billingData.invoiceNumber || '-'}
               </span>
             </div>
@@ -405,7 +405,7 @@ export default function ModalPembayaranTagihan({
             {billingData.superadminPercent !== undefined && (
               <div className="flex justify-between text-slate-600">
                 <span>Porsi Setoran ke Finance</span>
-                <span className="font-semibold text-blue-700">{billingData.superadminPercent}%</span>
+                <span className="font-semibold text-[#0D7A73]">{billingData.superadminPercent}%</span>
               </div>
             )}
             {totalApproved > 0 && (
@@ -418,7 +418,7 @@ export default function ModalPembayaranTagihan({
               <span className="font-bold text-slate-800">
                 {totalApproved > 0 ? 'Sisa Tagihan yang Harus Dibayar' : 'Total Tagihan'}
               </span>
-              <span className="font-black text-[#1565C0] text-base font-mono">
+              <span className="font-black text-[#0D7A73] text-base font-mono">
                 {formatRupiah(payableAmount)}
               </span>
             </div>
@@ -445,12 +445,12 @@ export default function ModalPembayaranTagihan({
                   onClick={() => setMetodePembayaran('QRIS')}
                   className={`p-3 rounded-xl border text-left transition flex items-center gap-2.5 cursor-pointer ${
                     metodePembayaran === 'QRIS'
-                      ? 'border-indigo-600 bg-indigo-50/70 shadow-xs ring-2 ring-indigo-500/20'
+                      ? 'border-[#0D7A73] bg-teal-50/70 shadow-xs ring-2 ring-[#0D7A73]/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold shrink-0 ${
-                    metodePembayaran === 'QRIS' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                    metodePembayaran === 'QRIS' ? 'bg-[#0D7A73] text-white' : 'bg-slate-100 text-slate-600'
                   }`}>
                     <QrCode className="w-4 h-4" />
                   </div>
@@ -458,7 +458,7 @@ export default function ModalPembayaranTagihan({
                     <div className="text-xs font-bold text-slate-900 flex items-center justify-between">
                       <span>Scan Barcode QRIS</span>
                       {metodePembayaran === 'QRIS' && (
-                        <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        <span className="w-2 h-2 rounded-full bg-[#0D7A73]"></span>
                       )}
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">m-Banking &amp; E-Wallet</div>
@@ -473,12 +473,12 @@ export default function ModalPembayaranTagihan({
                   onClick={() => setMetodePembayaran('BANK_TRANSFER')}
                   className={`p-3 rounded-xl border text-left transition flex items-center gap-2.5 cursor-pointer ${
                     metodePembayaran === 'BANK_TRANSFER'
-                      ? 'border-blue-600 bg-blue-50/70 shadow-xs ring-2 ring-blue-500/20'
+                      ? 'border-[#0D7A73] bg-teal-50/70 shadow-xs ring-2 ring-[#0D7A73]/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold shrink-0 ${
-                    metodePembayaran === 'BANK_TRANSFER' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                    metodePembayaran === 'BANK_TRANSFER' ? 'bg-[#0D7A73] text-white' : 'bg-slate-100 text-slate-600'
                   }`}>
                     <CreditCard className="w-4 h-4" />
                   </div>
@@ -486,7 +486,7 @@ export default function ModalPembayaranTagihan({
                     <div className="text-xs font-bold text-slate-900 flex items-center justify-between">
                       <span>Transfer Bank</span>
                       {metodePembayaran === 'BANK_TRANSFER' && (
-                        <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                        <span className="w-2 h-2 rounded-full bg-[#0D7A73]"></span>
                       )}
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">{financeSetting?.bankName || 'Bank Mandiri'}</div>
@@ -521,7 +521,7 @@ export default function ModalPembayaranTagihan({
             {!proofFile ? (
               <label
                 htmlFor="tagihan-proof-file"
-                className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-5 text-center transition bg-slate-50/50 hover:bg-blue-50/20 cursor-pointer"
+                className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#0D7A73] rounded-xl p-5 text-center transition bg-slate-50/50 hover:bg-teal-50/20 cursor-pointer"
               >
                 <Upload className="w-6 h-6 text-slate-400 mb-1" />
                 <span className="text-xs font-semibold text-slate-700">Pilih berkas bukti pembayaran</span>
@@ -580,7 +580,7 @@ export default function ModalPembayaranTagihan({
             <button
               type="submit"
               disabled={!metodePembayaran || !proofFile || isSubmitting || Boolean(fileError) || payableAmount <= 0}
-              className="px-5 py-2.5 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
+              className="px-5 py-2.5 bg-[#0D7A73] hover:bg-[#0A5A55] text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

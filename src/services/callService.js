@@ -1,4 +1,4 @@
-﻿import { apiFetch, logout, getAuthToken, getRecordingsApi, getRecordingByIdApi, getRecordingStreamUrlApi, API_BASE_URL } from './api';
+import { apiFetch, logout, getAuthToken, getRecordingsApi, getRecordingByIdApi, getRecordingStreamUrlApi, API_BASE_URL } from './api';
 import { isDummyMode } from '../dummy';
 
 // Endpoint path disimpan dalam konstanta agar mudah disesuaikan
@@ -422,6 +422,15 @@ export const getCallHistory = async ({
     if (error?.status === 401) {
       logout();
     }
+    if (error?.isNetworkError || error?.status === 0) {
+      return {
+        items: [],
+        total: 0,
+        page: Number(page) || 1,
+        limit: Number(limit) || 20,
+        totalPages: 1,
+      };
+    }
     console.error('[CallService] Gagal memuat data rekaman:', error?.message || error);
     throw error;
   }
@@ -540,8 +549,24 @@ export const getCallChannelSummary = async ({
 
   const qs = query.toString();
   const url = qs ? `/api/calls/channel-summary?${qs}` : '/api/calls/channel-summary';
-  const res = await apiFetch(url);
-  return res?.data || res;
+  try {
+    const res = await apiFetch(url);
+    return res?.data || res;
+  } catch (err) {
+    if (err?.isNetworkError || err?.status === 0) {
+      return {
+        totalWebSeconds: 0,
+        totalGsmSeconds: 0,
+        totalWebCalls: 0,
+        totalGsmCalls: 0,
+        percentageWeb: 0,
+        percentageGsm: 0,
+        totalCalls: 0,
+        totalSeconds: 0,
+      };
+    }
+    throw err;
+  }
 };
 
 export default {

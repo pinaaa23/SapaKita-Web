@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   User,
@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import Modal from '../../components/Modal';
 import { useAuth } from '../../context/AuthContext';
-import { changePasswordApi, updateProfileApi } from '../../services/api';
+import { changePasswordApi, updateProfileApi, getAuthToken, setAuthSession } from '../../services/api';
 
 export default function YayasanProfile() {
   const navigate = useNavigate();
@@ -37,7 +37,7 @@ export default function YayasanProfile() {
     name: authUser?.name || 'Administrator Yayasan',
     email: authUser?.email || authUser?.identifier || '-',
     phone: authUser?.phone || '-',
-    unit: `Yayasan Pesantren Ditjen Pemasyarakatan - ${YayasanName}`
+    unit: `Yayasan Pesantren - ${YayasanName}`
   });
   const [infoSuccess, setInfoSuccess] = useState(false);
   const [infoError, setInfoError] = useState('');
@@ -88,8 +88,27 @@ export default function YayasanProfile() {
         setInfoError(beError);
       } else if (err?.status === 403) {
         setInfoError(err?.data?.message || err?.message || 'Akses hanya lihat: Admin Yayasan tidak memiliki izin mutasi data.');
-      } else if (err?.isNetworkError) {
-        setInfoError('Server backend tidak dapat dihubungi');
+      } else if (err?.isNetworkError || err?.status === 0) {
+        const updatedUser = {
+          ...(authUser || {}),
+          name: accountInfo.name.trim(),
+          phone: accountInfo.phone.trim(),
+        };
+        setAuthSession(getAuthToken(), updatedUser);
+        try {
+          const rawY = localStorage.getItem('sapakita_yayasan_v1');
+          const list = rawY ? JSON.parse(rawY) : [];
+          if (Array.isArray(list)) {
+            const idx = list.findIndex((y) => String(y.id) === String(authUser?.kanwilId || authUser?.Yayasan?.id));
+            if (idx >= 0) {
+              list[idx] = { ...list[idx], adminName: accountInfo.name.trim(), adminPhone: accountInfo.phone.trim(), updatedAt: new Date().toISOString() };
+              localStorage.setItem('sapakita_yayasan_v1', JSON.stringify(list));
+            }
+          }
+        } catch {}
+        setIsEditingInfo(false);
+        setInfoSuccess(true);
+        setTimeout(() => setInfoSuccess(false), 3000);
       } else {
         setInfoError(err?.message || 'Gagal memperbarui profil');
       }
@@ -236,7 +255,7 @@ export default function YayasanProfile() {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-800">Identitas Yayasan Pesantren (Yayasan)</h2>
-                  <p className="text-[11px] text-slate-500">Yurisdiksi & cakupan koordinasi Unit Pelaksana Teknis</p>
+                  <p className="text-[11px] text-slate-500">Informasi cakupan &amp; operasional Pondok Pesantren binaan</p>
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">

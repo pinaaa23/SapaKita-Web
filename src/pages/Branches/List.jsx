@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Plus, Eye, Edit, Download, Building2, MapPin, SearchX, X, AlertCircle, Trash2, AlertTriangle, Landmark } from 'lucide-react';
 import { getBranches, deleteBranch } from '../../services/branchService';
-import { apiFetch, logout } from '../../services/api';
+import { getAllYayasansForSuperadmin } from '../../services/yayasanService';
+import { logout } from '../../services/api';
 // TODO: ganti ke API BE saat endpoint tersedia
 import { USE_MOCK_SUPERADMIN } from '../../services/mockStorage';
 import { exportToExcel } from '../../utils/exportUtils';
@@ -45,14 +46,14 @@ const List = () => {
     return () => clearTimeout(handler);
   }, [searchInput]);
 
-  // Fetch data Yayasan untuk pemetaan wilayah UPT
+  // Fetch data Yayasan untuk pemetaan wilayah Pondok Pesantren
   useEffect(() => {
     let isMounted = true;
     const fetchYayasans = async () => {
       try {
-        const res = await apiFetch('/api/kanwil');
-        if (isMounted && res?.data && Array.isArray(res.data)) {
-          setYayasanList(res.data);
+        const list = await getAllYayasansForSuperadmin();
+        if (isMounted && Array.isArray(list)) {
+          setYayasanList(list);
         }
       } catch (err) {
         console.warn('[BranchesList] Gagal memuat data Yayasan:', err);
@@ -67,16 +68,20 @@ const List = () => {
     if (!branch) return null;
     if (branch.Yayasan?.name) return branch.Yayasan.name;
     if (branch.YayasanName) return branch.YayasanName;
+    if (branch.kanwil?.name) return branch.kanwil.name;
+    if (branch.kanwilName) return branch.kanwilName;
     if (branch.assignedToYayasanName) return branch.assignedToYayasanName;
 
-    if (branch.YayasanId && YayasanList.length > 0) {
-      const found = YayasanList.find((k) => k.id === branch.YayasanId);
+    const targetYayasanId = branch.YayasanId || branch.kanwilId;
+    if (targetYayasanId && YayasanList.length > 0) {
+      const found = YayasanList.find((k) => String(k.id) === String(targetYayasanId));
       if (found?.name) return found.name;
     }
 
     if (YayasanList.length > 0) {
       for (const k of YayasanList) {
-        if (Array.isArray(k.branches) && k.branches.some((b) => (b.id || b) === branch.id || (b.name && b.name === branch.name))) {
+        const linkedBranches = k.branches || k.assignedUpts || [];
+        if (Array.isArray(linkedBranches) && linkedBranches.some((b) => String(b.id || b) === String(branch.id) || (b.name && b.name === branch.name))) {
           return k.name;
         }
       }

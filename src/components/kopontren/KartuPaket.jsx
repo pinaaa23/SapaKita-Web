@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { formatRupiah } from '../../utils/formatKopontren';
 import { ShoppingCart, CheckCircle2 } from 'lucide-react';
 
@@ -7,13 +7,13 @@ export default function KartuPaket({ paket, onBeli, disabled = false }) {
 
   return (
     <div className={`group relative flex flex-col justify-between bg-white rounded-2xl border p-6 shadow-sm transition-all duration-200 ${
-      disabled ? 'border-slate-200 opacity-80' : 'border-slate-200/80 hover:shadow-md hover:border-blue-200'
+      disabled ? 'border-slate-200 opacity-80' : 'border-slate-200/80 hover:shadow-md hover:border-teal-200'
     }`}>
       {/* Header Kartu: Nama Paket */}
       <div>
         <div className="mb-2">
           <h3 className={`text-lg font-bold transition-colors ${
-            disabled ? 'text-slate-600' : 'text-slate-800 group-hover:text-[#1565C0]'
+            disabled ? 'text-slate-600' : 'text-slate-800 group-hover:text-[#0D7A73]'
           }`}>
             {nama}
           </h3>
@@ -43,7 +43,7 @@ export default function KartuPaket({ paket, onBeli, disabled = false }) {
             <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold block">
               Harga
             </span>
-            <span className={`text-2xl font-extrabold ${disabled ? 'text-slate-500' : 'text-[#1565C0]'}`}>
+            <span className={`text-2xl font-extrabold ${disabled ? 'text-slate-500' : 'text-[#0D7A73]'}`}>
               {formatRupiah(harga)}
             </span>
           </div>
@@ -58,7 +58,7 @@ export default function KartuPaket({ paket, onBeli, disabled = false }) {
           className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm ${
             disabled
               ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300 shadow-none'
-              : 'bg-[#1565C0] hover:bg-[#0D47A1] active:scale-[0.98] text-white shadow-blue-500/20 cursor-pointer'
+              : 'bg-[#0D7A73] hover:bg-[#0A5A55] active:scale-[0.98] text-white shadow-teal-500/20 cursor-pointer'
           }`}
           title={disabled ? 'Transaksi diblokir: tagihan belum lunas' : 'Beli Paket'}
         >

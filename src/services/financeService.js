@@ -315,9 +315,6 @@ const generateInitialBillings = () => {
 
 const getFinanceContractsFromStorage = () => {
   try {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('pascall_finance_contracts_v1');
-    }
     const raw = localStorage.getItem(CONTRACTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -345,9 +342,6 @@ const getFinanceContractsFromStorage = () => {
 // Fallback Helper: Get All Billings from localStorage
 const getAllFinanceBillingsFromStorage = () => {
   try {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('pascall_finance_billings_v1');
-    }
     const raw = localStorage.getItem(BILLINGS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -579,7 +573,7 @@ export const saveFinanceContract = async (branchId, contractData) => {
 
     const updated = res?.data || res;
     window.dispatchEvent(new Event('finance_billing_updated'));
-    window.dispatchEvent(new Event('pascall_contract_changed'));
+    window.dispatchEvent(new Event('sapakita_contract_changed'));
     window.dispatchEvent(new Event('canteen_topup_changed'));
     if (updated) {
       return updated;
@@ -686,7 +680,7 @@ export const getFinanceReports = async (year = 2026, branchId = null) => {
  */
 export const getPendingCanteenDepositCount = async () => {
   try {
-    const rawRole = (localStorage.getItem('role') || localStorage.getItem('user_role') || '').toLowerCase().trim().replace(/[\s\-_]+/g, '_');
+    const rawRole = (localStorage.getItem('sapakita_role') || '').toLowerCase().trim().replace(/[\s\-_]+/g, '_');
     if (rawRole && !['superadmin', 'super_admin', 'admin_pusat', 'finance', 'admin_finance'].includes(rawRole)) {
       return 0;
     }
@@ -828,7 +822,7 @@ export const getFinancePaymentSettings = async () => {
   }
 
   // Fallback lokal jika offline / development
-  const local = localStorage.getItem('pascall_finance_payment_settings');
+  const local = localStorage.getItem('sapakita_finance_payment_settings');
   if (local) {
     try {
       return JSON.parse(local);
@@ -837,9 +831,9 @@ export const getFinancePaymentSettings = async () => {
 
   return {
     id: 'default',
-    bankName: 'Bank Mandiri',
-    accountNumber: '168-00-9988112-7',
-    accountHolder: 'PT Station Technology',
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    accountNumber: '711-22-3344556-0',
+    accountHolder: 'PT SapaKita Solusi Pesantren',
     qrisImageUrl: null,
     qrisContent: null,
     instructions: 'Transfer tepat sesuai nominal tagihan dan unggah bukti transfer yang sah.',
@@ -871,7 +865,7 @@ export const updateFinancePaymentSettings = async (payload) => {
 
     const data = res?.data || res;
     if (data) {
-      localStorage.setItem('pascall_finance_payment_settings', JSON.stringify(data));
+      localStorage.setItem('sapakita_finance_payment_settings', JSON.stringify(data));
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('finance_payment_settings_updated', { detail: data }));
       }
@@ -880,7 +874,7 @@ export const updateFinancePaymentSettings = async (payload) => {
   } catch (err) {
     console.warn('[FinanceService] PUT /api/finance/payment-settings fallback:', err?.message);
     if (!(payload instanceof FormData)) {
-      localStorage.setItem('pascall_finance_payment_settings', JSON.stringify(payload));
+      localStorage.setItem('sapakita_finance_payment_settings', JSON.stringify(payload));
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('finance_payment_settings_updated', { detail: payload }));
       }
@@ -901,14 +895,14 @@ export const getGlobalBillingSettings = async () => {
     const res = await apiFetch('/api/finance/global-settings');
     const data = res?.data || res;
     if (data && typeof data.defaultRatePerSecond !== 'undefined') {
-      localStorage.setItem('pascall_finance_global_settings', JSON.stringify(data));
+      localStorage.setItem('sapakita_finance_global_settings', JSON.stringify(data));
       return data;
     }
   } catch (err) {
     console.warn('[FinanceService] GET /api/finance/global-settings fallback:', err?.message);
   }
 
-  const local = localStorage.getItem('pascall_finance_global_settings');
+  const local = localStorage.getItem('sapakita_finance_global_settings');
   if (local) {
     try {
       return JSON.parse(local);
@@ -918,10 +912,12 @@ export const getGlobalBillingSettings = async () => {
   return {
     id: 'default',
     defaultRatePerSecond: 15,
-    shareKepalaUptPercent: 5,
-    shareKoperasiPercent: 30,
-    shareInkopasindoPercent: 10,
-    shareVendorPercent: 55,
+    sharePlatformPercent: 50,
+    sharePesantrenPercent: 50,
+    shareKepalaUptPercent: 0,
+    shareKoperasiPercent: 50,
+    shareInkopasindoPercent: 0,
+    shareVendorPercent: 50,
     totalBranches: 0,
     matchingBranches: 0,
   };
@@ -941,7 +937,7 @@ export const updateGlobalBillingSettings = async (payload) => {
 
     const data = res?.data || res;
     if (data) {
-      localStorage.setItem('pascall_finance_global_settings', JSON.stringify(data));
+      localStorage.setItem('sapakita_finance_global_settings', JSON.stringify(data));
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('finance_global_settings_updated', { detail: data }));
         window.dispatchEvent(new Event('finance_billing_updated'));
@@ -952,7 +948,7 @@ export const updateGlobalBillingSettings = async (payload) => {
     console.warn('[FinanceService] PUT /api/finance/global-settings fallback:', err?.message);
     const existing = await getGlobalBillingSettings();
     const updated = { ...existing, ...payload };
-    localStorage.setItem('pascall_finance_global_settings', JSON.stringify(updated));
+    localStorage.setItem('sapakita_finance_global_settings', JSON.stringify(updated));
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('finance_global_settings_updated', { detail: updated }));
       window.dispatchEvent(new Event('finance_billing_updated'));

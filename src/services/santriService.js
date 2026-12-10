@@ -257,7 +257,40 @@ export const getInmates = async ({ search = '', page = 1, limit = 20, branchId =
       logout();
       throw err;
     }
-    console.error('[InmateService] Gagal memuat data narapidana dari BE:', err?.message || err);
+    if (err?.isNetworkError || err?.status === 0) {
+      try {
+        const raw = localStorage.getItem('sapakita_santri_local_v1');
+        let localList = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(localList)) localList = [];
+        let items = localList.map(mapInmateItem).filter(Boolean);
+        if (targetBranchId && targetBranchId !== 'All') {
+          items = items.filter((item) => String(item.branchId || item.branch?.id || '').toLowerCase() === String(targetBranchId).toLowerCase());
+        }
+        if (status && status !== 'All' && status !== 'ALL') {
+          items = items.filter((item) => (item.status || '').toLowerCase() === status.toLowerCase());
+        }
+        if (search && search.trim()) {
+          const q = search.trim().toLowerCase();
+          items = items.filter((item) =>
+            (item.name || '').toLowerCase().includes(q) ||
+            (item.identifier || '').toLowerCase().includes(q)
+          );
+        }
+        const numLimit = Number(limit) || 20;
+        const numPage = Number(page) || 1;
+        const startIdx = (numPage - 1) * numLimit;
+        return {
+          items: items.slice(startIdx, startIdx + numLimit),
+          total: items.length,
+          page: numPage,
+          limit: numLimit,
+          totalPages: Math.max(1, Math.ceil(items.length / numLimit)),
+        };
+      } catch {
+        return { items: [], total: 0, page: Number(page) || 1, limit: Number(limit) || 20, totalPages: 1 };
+      }
+    }
+    console.error('[InmateService] Gagal memuat data santri dari BE:', err?.message || err);
     throw err;
   }
 };
@@ -383,13 +416,70 @@ export const createInmate = async ({
       logout();
       throw error;
     }
-    console.log('[InmateService] Gagal membuat data narapidana:', error?.message || error);
+    if (error?.isNetworkError || error?.status === 0) {
+      const { getAuthUser } = await import('./api');
+      const authUser = getAuthUser();
+      const resolvedBranchId = branchId || authUser?.branchId || authUser?.branch?.id || 'b1';
+      const resolvedBranchName = branchName || authUser?.branchName || authUser?.branch?.name || 'Pondok Pesantren';
+
+      const raw = localStorage.getItem('sapakita_santri_local_v1');
+      const list = raw ? JSON.parse(raw) : [];
+      const arr = Array.isArray(list) ? list : [];
+
+      const dup = arr.find((s) => String(s.identifier || s.wbpRegNumber || '').toLowerCase() === effectiveIdentifier.toLowerCase());
+      if (dup) {
+        const err = new Error(`NIS ${effectiveIdentifier} sudah terdaftar untuk ${dup.name}.`);
+        err.status = 400;
+        throw err;
+      }
+
+      const newLocal = {
+        id: `local-santri-${Date.now()}`,
+        identifier: effectiveIdentifier,
+        wbpRegNumber: effectiveIdentifier,
+        name: rawName,
+        initialPin: (initialPin || '123456').trim(),
+        blockRoom: (blockRoom || 'Asrama A / Kamar 01').trim(),
+        branchId: resolvedBranchId,
+        branchName: resolvedBranchName,
+        birthDate: rawDob || null,
+        dateOfBirth: rawDob || null,
+        entryDate: entryDate || new Date().toISOString(),
+        callBalance: 0,
+        status: 'Aktif',
+        commStatus: 'Aktif',
+        isActive: true,
+        families: Array.isArray(families) ? families : [],
+        ...otherData,
+        createdAt: new Date().toISOString(),
+      };
+      arr.push(newLocal);
+      localStorage.setItem('sapakita_santri_local_v1', JSON.stringify(arr));
+
+      // Sinkronkan jumlah santri ke data pondok lokal jika ada
+      try {
+        const rawPondok = localStorage.getItem('sapakita_pondok_v1');
+        if (rawPondok) {
+          const pondokList = JSON.parse(rawPondok);
+          if (Array.isArray(pondokList)) {
+            const countForBranch = arr.filter((s) => String(s.branchId) === String(resolvedBranchId)).length;
+            const updatedPondok = pondokList.map((p) =>
+              String(p.id) === String(resolvedBranchId) ? { ...p, inmateCount: countForBranch } : p
+            );
+            localStorage.setItem('sapakita_pondok_v1', JSON.stringify(updatedPondok));
+          }
+        }
+      } catch {}
+
+      return { success: true, data: mapInmateItem(newLocal) };
+    }
+    console.log('[InmateService] Gagal membuat data santri:', error?.message || error);
     throw error;
   }
 };
 
 export const resetInmatePin = async (id, newPin) => {
-  if (!id) throw new Error('ID Narapidana diperlukan');
+  if (!id) throw new Error('ID Santri diperlukan');
   if (!newPin || newPin.trim().length < 6) {
     throw new Error('Password baru minimal harus 6 karakter.');
   }
@@ -399,7 +489,7 @@ export const resetInmatePin = async (id, newPin) => {
     dummyStore.updateInmate(id, { initialPin: newPin.trim() });
     return {
       success: true,
-      message: 'Password narapidana berhasil direset.',
+      message: 'Password santri berhasil direset.',
     };
   }
 
@@ -414,7 +504,22 @@ export const resetInmatePin = async (id, newPin) => {
       logout();
       throw error;
     }
-    console.error(`[InmateService] Gagal reset PIN narapidana (${id}):`, error?.message || error);
+    if (error?.isNetworkError || error?.status === 0) {
+      const raw = localStorage.getItem('sapakita_santri_local_v1');
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        const idx = arr.findIndex((s) => String(s.id) === String(id) || String(s.identifier) === String(id));
+        if (idx >= 0) {
+          arr[idx] = { ...arr[idx], initialPin: newPin.trim() };
+          localStorage.setItem('sapakita_santri_local_v1', JSON.stringify(arr));
+        }
+      }
+      return {
+        success: true,
+        message: 'Password santri berhasil direset.',
+      };
+    }
+    console.error(`[InmateService] Gagal reset PIN santri (${id}):`, error?.message || error);
     throw error;
   }
 };
@@ -490,16 +595,34 @@ export const updateInmate = async (id, {
       logout();
       throw error;
     }
-    console.log(`[InmateService] Gagal update data narapidana (${id}):`, error?.message || error);
+    if (error?.isNetworkError || error?.status === 0) {
+      const raw = localStorage.getItem('sapakita_santri_local_v1');
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        const idx = arr.findIndex((s) => String(s.id) === String(id) || String(s.identifier) === String(id));
+        if (idx >= 0) {
+          arr[idx] = {
+            ...arr[idx],
+            ...payload,
+            ...(effectiveIdentifier ? { identifier: effectiveIdentifier, wbpRegNumber: effectiveIdentifier } : {}),
+            ...otherData,
+          };
+          localStorage.setItem('sapakita_santri_local_v1', JSON.stringify(arr));
+          return { success: true, data: mapInmateItem(arr[idx]) };
+        }
+      }
+      return { success: true, data: null };
+    }
+    console.log(`[InmateService] Gagal update data santri (${id}):`, error?.message || error);
     throw error;
   }
 };
 
 /**
- * Mengubah status aktif / nonaktif akun narapidana
+ * Mengubah status aktif / nonaktif akun santri
  */
 export const updateInmateStatus = async (id, isActive) => {
-  if (!id) throw new Error('ID Narapidana diperlukan');
+  if (!id) throw new Error('ID Santri diperlukan');
 
   if (isDummyMode()) {
     const { dummyStore } = await import('../dummy/store');
@@ -532,7 +655,25 @@ export const updateInmateStatus = async (id, isActive) => {
       logout();
       throw error;
     }
-    console.log(`[InmateService] Gagal update status narapidana (${id}):`, error?.message || error);
+    if (error?.isNetworkError || error?.status === 0) {
+      const raw = localStorage.getItem('sapakita_santri_local_v1');
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        const idx = arr.findIndex((s) => String(s.id) === String(id) || String(s.identifier) === String(id));
+        if (idx >= 0) {
+          arr[idx] = {
+            ...arr[idx],
+            isActive: Boolean(isActive),
+            status: isActive ? 'Aktif' : 'Suspended',
+            commStatus: isActive ? 'Aktif' : 'Nonaktif',
+          };
+          localStorage.setItem('sapakita_santri_local_v1', JSON.stringify(arr));
+          return { success: true, data: mapInmateItem(arr[idx]) };
+        }
+      }
+      return { success: true, data: null };
+    }
+    console.log(`[InmateService] Gagal update status santri (${id}):`, error?.message || error);
     throw error;
   }
 };

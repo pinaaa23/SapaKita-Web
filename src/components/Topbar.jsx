@@ -188,10 +188,11 @@ const Topbar = ({ toggleMobileMenu }) => {
       fetchNotifs();
     };
 
+    window.addEventListener('sapakita_canteen_topup_changed', handleUpdate);
     window.addEventListener('canteen_topup_changed', handleUpdate);
-    window.addEventListener('pascall_notification_updated', handleUpdate);
+    window.addEventListener('sapakita_notification_updated', handleUpdate);
     const handleStorage = (e) => {
-      if (e?.key && !['notifications', 'pascall_notifications'].includes(e.key)) return;
+      if (e?.key && !['sapakita_notifications'].includes(e.key)) return;
       if (getAuthToken()) {
         fetchNotifs();
       }
@@ -200,8 +201,9 @@ const Topbar = ({ toggleMobileMenu }) => {
     const interval = setInterval(fetchNotifs, 6000);
 
     return () => {
+      window.removeEventListener('sapakita_canteen_topup_changed', handleUpdate);
       window.removeEventListener('canteen_topup_changed', handleUpdate);
-      window.removeEventListener('pascall_notification_updated', handleUpdate);
+      window.removeEventListener('sapakita_notification_updated', handleUpdate);
       window.removeEventListener('storage', handleStorage);
       clearInterval(interval);
     };

@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
       const n = normalizeRole(user.role);
       if (n) return n;
     }
-    const storedRole = localStorage.getItem('role');
+    const storedRole = localStorage.getItem('sapakita_role');
     if (storedRole) {
       const n = normalizeRole(storedRole);
       if (n) return n;
@@ -67,19 +67,19 @@ export const AuthProvider = ({ children }) => {
   // Auto-sanitize legacy cached session in localStorage on mount
   useEffect(() => {
     try {
-      const rawUser = localStorage.getItem('user');
+      const rawUser = localStorage.getItem('sapakita_user');
       if (rawUser && (rawUser.includes('Kampus') || rawUser.includes('WBP') || rawUser.includes('warga binaan') || rawUser.includes('Lapas'))) {
         const sanitized = rawUser
           .replace(/Pimpinan Kampus/g, 'Pimpinan Pondok')
           .replace(/Kampus Putra/g, 'Pondok Putra')
           .replace(/Kampus Putri/g, 'Pondok Putri')
           .replace(/Kampus/g, 'Pondok');
-        localStorage.setItem('user', sanitized);
+        localStorage.setItem('sapakita_user', sanitized);
         setUser(JSON.parse(sanitized));
       }
-      const rawRole = localStorage.getItem('role');
+      const rawRole = localStorage.getItem('sapakita_role');
       if (rawRole && (rawRole.includes('Kampus') || rawRole.includes('kampus'))) {
-        localStorage.setItem('role', 'kepala_upt');
+        localStorage.setItem('sapakita_role', 'kepala_upt');
       }
     } catch {
       // ignore
@@ -160,10 +160,10 @@ export const AuthProvider = ({ children }) => {
       setUser(getAuthUser());
     };
     window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('auth_session_cleared', handleStorageChange);
+    window.addEventListener('sapakita_auth_session_cleared', handleStorageChange);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('auth_session_cleared', handleStorageChange);
+      window.removeEventListener('sapakita_auth_session_cleared', handleStorageChange);
     };
   }, []);
 

@@ -13,7 +13,10 @@ import {
   ShieldCheck,
   Power,
   Receipt,
-  Wallet
+  Wallet,
+  Shield,
+  Mail,
+  Sparkles
 } from 'lucide-react';
 import { getBranchById, updateBranch } from '../../services/branchService';
 import { logout } from '../../services/api';
@@ -29,6 +32,8 @@ const Edit = () => {
     phone: '',
     capacity: '',
     status: 'Active',
+    headName: '',
+    headEmail: '',
     contractRatePerSecond: '',
     sharePondokPercent: '',
     shareDeveloperPercent: '',
@@ -60,6 +65,8 @@ const Edit = () => {
             phone: branch.phone === '-' ? '' : (branch.phone || ''),
             capacity: branch.capacity || '',
             status: branch.status === 'Active' || branch.status === 'Aktif' ? 'Active' : 'Inactive',
+            headName: branch.headName || '',
+            headEmail: branch.headEmail || branch.adminEmail || '',
             contractRatePerSecond: branch.contractRatePerSecond ? Number(branch.contractRatePerSecond) : '',
             sharePondokPercent: pondokP !== '' ? Number(pondokP) : '',
             shareDeveloperPercent: devP !== '' ? Number(devP) : '',
@@ -91,6 +98,41 @@ const Edit = () => {
 
   const handleStatusChange = (newStatus) => {
     setFormData(prev => ({ ...prev, status: newStatus }));
+  };
+
+  const handleGenerateEmail = () => {
+    const cleanName = (formData.name && formData.name.trim()) || '';
+    const cleanLocation = (formData.location && formData.location.trim()) || '';
+    if (!cleanName && !cleanLocation) return;
+
+    const nameNoise = [
+      'pondok', 'pesantren', 'ponpes', 'pp', 'yayasan', 'komplek',
+      'lembaga', 'pemasyarakatan', 'rumah', 'tahanan', 'negara',
+      'kelas', 'kls', 'khusus', 'iia', 'iib', 'iiia', 'iiib', 'i', 'ii', 'iii', 'iv', 'v'
+    ];
+    const locNoise = ['kota', 'kabupaten', 'kab', 'provinsi', 'prov'];
+    const tokenize = (text, noise) => {
+      const raw = text.toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').split(/\s+/).filter(Boolean);
+      const filtered = raw.filter((w) => !noise.includes(w));
+      return filtered.length > 0 ? filtered : raw;
+    };
+
+    const locWords = cleanLocation ? tokenize(cleanLocation, locNoise) : [];
+    let nameWords = cleanName ? tokenize(cleanName, nameNoise) : [];
+    if (nameWords.length > 0 && locWords.length > 0) {
+      const withoutLoc = nameWords.filter((w) => !locWords.includes(w));
+      if (withoutLoc.length > 0) nameWords = withoutLoc;
+    }
+
+    const nameSlug = nameWords.join('-');
+    const locSlug = locWords.join('-');
+    const generated = (nameSlug && locSlug && nameSlug !== locSlug)
+      ? `pimpinan.${nameSlug}.${locSlug}@sapakita.id`
+      : ((nameSlug || locSlug) ? `pimpinan.${nameSlug || locSlug}@sapakita.id` : '');
+
+    if (generated) {
+      setFormData(prev => ({ ...prev, headEmail: generated }));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -127,6 +169,12 @@ const Edit = () => {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (formData.headEmail.trim() && !emailRegex.test(formData.headEmail.trim())) {
+      setErrorMsg('Format email login Pimpinan Pondok tidak valid.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await updateBranch(id, {
@@ -136,6 +184,8 @@ const Edit = () => {
         phone: formData.phone.trim(),
         capacity: parseInt(formData.capacity, 10),
         status: formData.status === 'Active' ? 'Aktif' : 'Nonaktif',
+        headName: formData.headName.trim() || `Pimpinan ${formData.name.trim()}`,
+        ...(formData.headEmail.trim() ? { headEmail: formData.headEmail.trim().toLowerCase() } : {}),
         contractRatePerSecond: Number(formData.contractRatePerSecond),
         shareKepalaUptPercent: 0,
         shareKoperasiPercent: pondokPercent,
@@ -540,6 +590,67 @@ const Edit = () => {
                   <p className="text-[11px] text-slate-400">Persentase bagian developer penyedia sistem</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 4: Akun Pimpinan Pondok */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div className="p-5 border-b border-slate-100 bg-slate-50/60 flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-teal-50 text-[#0D7A73]">
+              <Shield className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">Akun Pimpinan Pondok</h3>
+              <p className="text-[11px] text-slate-500">Nama dan email login Pimpinan Pondok untuk masuk ke dashboard</p>
+            </div>
+          </div>
+
+          <div className="p-6 space-y-5">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Nama Pimpinan Pondok
+              </label>
+              <div className="relative">
+                <Shield className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+                <input
+                  type="text"
+                  name="headName"
+                  value={formData.headName}
+                  onChange={handleChange}
+                  placeholder="Contoh: KH. Ahmad Sudirman"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-2xs"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Email Login Pimpinan
+                </label>
+                <button
+                  type="button"
+                  onClick={handleGenerateEmail}
+                  className="text-[11px] font-bold text-[#0D7A73] hover:text-[#0A5A55] flex items-center gap-1 cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3" /> Sesuaikan Otomatis
+                </button>
+              </div>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+                <input
+                  type="email"
+                  name="headEmail"
+                  value={formData.headEmail}
+                  onChange={handleChange}
+                  placeholder="pimpinan.[nama-pondok].[wilayah]@sapakita.id"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-2xs"
+                />
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Ubah email secara manual atau klik &ldquo;Sesuaikan Otomatis&rdquo; mengikuti nama pondok dan lokasi terbaru.
+              </p>
             </div>
           </div>
         </div>

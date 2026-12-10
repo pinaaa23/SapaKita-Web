@@ -10,7 +10,7 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center bg-white rounded-2xl border border-slate-100 shadow-sm">
-      <div className="w-16 h-16 mb-4 rounded-2xl bg-blue-50 text-[#1565C0] flex items-center justify-center">
+      <div className="w-16 h-16 mb-4 rounded-2xl bg-teal-50 text-[#0D7A73] flex items-center justify-center">
         <Icon className="w-8 h-8" />
       </div>
       <h3 className="text-lg font-semibold text-slate-800 mb-1">{title}</h3>
@@ -18,7 +18,7 @@ export default function EmptyState({
       {actionText && onAction && (
         <button
           onClick={onAction}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1565C0] hover:bg-[#0D47A1] rounded-xl transition shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0D7A73] hover:bg-[#0A5A55] rounded-xl transition shadow-sm"
         >
           {actionText}
         </button>

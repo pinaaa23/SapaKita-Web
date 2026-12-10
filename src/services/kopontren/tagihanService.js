@@ -42,7 +42,7 @@ export async function getPaymentHistory() {
     // Sinkronisasi dengan status terbaru dari Admin Finance (jika disetujui/ditolak di storage)
     try {
       if (typeof window !== 'undefined') {
-        const rawNat = localStorage.getItem('pascall_superadmin_canteen_history_v1');
+        const rawNat = localStorage.getItem('sapakita_superadmin_canteen_history_v1');
         if (rawNat) {
           const natList = JSON.parse(rawNat);
           if (Array.isArray(natList)) {
@@ -120,7 +120,7 @@ export async function getPaymentHistory() {
     console.warn('[TagihanService] Gagal memuat riwayat pembayaran:', err);
     try {
       if (typeof window !== 'undefined') {
-        const rawNat = localStorage.getItem('pascall_superadmin_canteen_history_v1');
+        const rawNat = localStorage.getItem('sapakita_superadmin_canteen_history_v1');
         if (rawNat) {
           const parsed = JSON.parse(rawNat);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -228,7 +228,7 @@ export async function submitTagihanPayment({ nominal, minutes = 1, bankTarget, p
     // Fallback penyimpanan lokal
     try {
       if (typeof window !== 'undefined') {
-        const userStr = localStorage.getItem('user') || localStorage.getItem('pascall_user');
+        const userStr = localStorage.getItem('sapakita_user');
         const user = userStr ? JSON.parse(userStr) : null;
         const fakeId = `TOPUP-${Date.now()}`;
         const newLocalPayment = {
@@ -243,15 +243,15 @@ export async function submitTagihanPayment({ nominal, minutes = 1, bankTarget, p
           createdAt: new Date().toISOString(),
           submittedAt: new Date().toISOString(),
           branchId: user?.branchId || user?.branch?.id || 'b1',
-          branchName: user?.branchName || user?.branch?.name || 'Cabang Lapas',
-          staffName: user?.name || 'Operator Kantin',
-          canteenName: user?.canteenName || user?.name || 'Kantin Lapas',
+          branchName: user?.branchName || user?.branch?.name || 'Pondok Pesantren',
+          staffName: user?.name || 'Operator Kopontren',
+          canteenName: user?.canteenName || user?.name || 'Kopontren Pondok',
         };
 
-        const existingRaw = localStorage.getItem('pascall_superadmin_canteen_history_v1');
+        const existingRaw = localStorage.getItem('sapakita_superadmin_canteen_history_v1');
         const list = existingRaw ? JSON.parse(existingRaw) : [];
         const updated = [newLocalPayment, ...(Array.isArray(list) ? list : [])];
-        localStorage.setItem('pascall_superadmin_canteen_history_v1', JSON.stringify(updated));
+        localStorage.setItem('sapakita_superadmin_canteen_history_v1', JSON.stringify(updated));
 
         window.dispatchEvent(new CustomEvent('canteen_topup_changed'));
         window.dispatchEvent(new CustomEvent('finance_billing_updated'));

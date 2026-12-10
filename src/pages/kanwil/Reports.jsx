@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Download, 
   Calendar, 
@@ -49,7 +49,8 @@ export default function YayasanReports() {
     revenueGrowth: null,
     callsGrowth: null,
     successRateGrowth: null,
-    KampusBreakdown: [],
+    pondokBreakdown: [],
+    uptBreakdown: [],
   });
 
   const showToast = (text, type = 'info') => {
@@ -124,11 +125,12 @@ export default function YayasanReports() {
         });
       }
 
-      // 3. Breakdown Kinerja Kampus
-      if (Array.isArray(reportData.KampusBreakdown) && reportData.KampusBreakdown.length > 0) {
-        reportData.KampusBreakdown.forEach((u) => {
+      // 3. Breakdown Kinerja Pondok Pesantren
+      const breakdownList = reportData.pondokBreakdown || reportData.uptBreakdown || [];
+      if (Array.isArray(breakdownList) && breakdownList.length > 0) {
+        breakdownList.forEach((u) => {
           rows.push({
-            Kategori: 'PERFORMA Kampus',
+            Kategori: 'PERFORMA PONDOK PESANTREN',
             Keterangan: u.name,
             Nilai: `Kota: ${u.city} | Santri: ${u.inmateCount} / ${u.capacity} | Status: ${u.status}`,
             Periode: periodLabel,
@@ -137,18 +139,18 @@ export default function YayasanReports() {
       }
 
       const filename = `Laporan_Analitik_${YayasanName.replace(/\s+/g, '_')}_${periodFilter}.xlsx`;
-      const success = exportToExcel(rows, filename, 'Laporan Wilayah', {
+      const success = exportToExcel(rows, filename, 'Laporan Yayasan', {
         title: `LAPORAN ANALITIK KINERJA KOMUNIKASI - ${YayasanName.toUpperCase()}`,
-        subtitle: `Laporan Konsolidasi Seluruh Kampus Pemasyarakatan di ${YayasanName}`,
+        subtitle: `Laporan Konsolidasi Seluruh Pondok Pesantren di Bawah Naungan ${YayasanName}`,
         metadata: {
           'Tingkat': 'Yayasan Pesantren',
-          'Wilayah': YayasanName,
+          'Yayasan': YayasanName,
           'Periode Laporan': periodLabel,
           'Dicetak Oleh': `${user?.name || 'Admin Yayasan'} (Admin Yayasan)`,
           'Tanggal Ekspor': new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
         },
         summaryMetrics: [
-          { label: 'Total Omzet Wilayah', value: `Rp ${new Intl.NumberFormat('id-ID').format(reportData.totalRevenue || 0)}` },
+          { label: 'Total Omzet Yayasan', value: `Rp ${new Intl.NumberFormat('id-ID').format(reportData.totalRevenue || 0)}` },
           { label: 'Volume Panggilan', value: `${new Intl.NumberFormat('id-ID').format(reportData.totalCalls || 0)} Panggilan` },
           { label: 'Tingkat Sukses', value: `${reportData.successRate || 0}%` },
         ],
@@ -191,8 +193,8 @@ export default function YayasanReports() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h2 className="text-sm font-bold text-slate-800">Filter Analitik Wilayah</h2>
-            <p className="text-[11px] text-slate-400 font-medium">Pilih rentang waktu evaluasi performa seluruh Kampus di {YayasanName}</p>
+            <h2 className="text-sm font-bold text-slate-800">Filter Analitik Yayasan</h2>
+            <p className="text-[11px] text-slate-400 font-medium">Pilih rentang waktu evaluasi performa seluruh Pondok Pesantren di {YayasanName}</p>
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto self-end">
@@ -320,8 +322,8 @@ export default function YayasanReports() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-sm font-bold text-slate-800">Tren Pendapatan Wilayah</h3>
-              <p className="text-[11px] text-slate-400">Perkembangan omzet komunikasi se-wilayah</p>
+              <h3 className="text-sm font-bold text-slate-800">Tren Pendapatan Yayasan</h3>
+              <p className="text-[11px] text-slate-400">Perkembangan omzet komunikasi seluruh pondok binaan</p>
             </div>
           </div>
           <div className="h-64 w-full">
@@ -342,9 +344,9 @@ export default function YayasanReports() {
                 <Line 
                   type="monotone" 
                   dataKey="total" 
-                  stroke="#0B3D91" 
+                  stroke="#0D7A73" 
                   strokeWidth={2.5} 
-                  dot={{ r: 4, fill: '#0B3D91' }} 
+                  dot={{ r: 4, fill: '#0D7A73' }} 
                   activeDot={{ r: 6 }} 
                 />
               </LineChart>
@@ -370,22 +372,22 @@ export default function YayasanReports() {
                   formatter={(val) => [`${val} Panggilan`, 'Volume']}
                   contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }}
                 />
-                <Bar dataKey="total" fill="#3B82F6" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="total" fill="#14968C" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
-      {/* Breakdown Kinerja Kampus */}
+      {/* Breakdown Kinerja Pondok Pesantren */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-slate-800">Performa & Keterisian Kampus</h3>
-            <p className="text-[11px] text-slate-400">Distribusi operasional pada Kampus di bawah {YayasanName}</p>
+            <h3 className="text-sm font-bold text-slate-800">Performa & Keterisian Pondok Pesantren</h3>
+            <p className="text-[11px] text-slate-400">Distribusi operasional pada Pondok Pesantren di bawah {YayasanName}</p>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-primary border border-blue-100">
-            {reportData.KampusBreakdown?.length || 0} Kampus Terdaftar
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-[#0D7A73] border border-teal-200/70">
+            {(reportData.pondokBreakdown || reportData.uptBreakdown)?.length || 0} Pondok Terdaftar
           </span>
         </div>
 
@@ -393,28 +395,28 @@ export default function YayasanReports() {
           <table className="w-full text-left border-collapse min-w-[650px]">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
-                <th className="py-3 px-4 text-left">Nama Kampus</th>
-                <th className="py-3 px-4 text-left">Kota / Wilayah</th>
+                <th className="py-3 px-4 text-left">Nama Pondok</th>
+                <th className="py-3 px-4 text-left">Kota / Lokasi</th>
                 <th className="py-3 px-4 text-left">Hunian Santri</th>
                 <th className="py-3 px-4 text-center">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
-              {reportData.KampusBreakdown && reportData.KampusBreakdown.length > 0 ? (
-                reportData.KampusBreakdown.map((Kampus, idx) => {
-                  const isAktif = Kampus.status === 'Aktif' || Kampus.status === 'Active';
+              {(reportData.pondokBreakdown || reportData.uptBreakdown) && (reportData.pondokBreakdown || reportData.uptBreakdown).length > 0 ? (
+                (reportData.pondokBreakdown || reportData.uptBreakdown).map((pondok, idx) => {
+                  const isAktif = pondok.status === 'Aktif' || pondok.status === 'Active';
                   return (
                     <tr key={idx} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-4 font-bold text-slate-800 flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-blue-50 text-primary flex items-center justify-center font-bold">
+                        <div className="w-7 h-7 rounded-lg bg-teal-50 text-[#0D7A73] flex items-center justify-center font-bold">
                           <Building2 className="w-3.5 h-3.5" />
                         </div>
-                        <span>{Kampus.name}</span>
+                        <span>{pondok.name}</span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 font-medium">{Kampus.city}</td>
+                      <td className="py-3 px-4 text-slate-600 font-medium">{pondok.city}</td>
                       <td className="py-3 px-4 text-slate-700">
-                        <span className="font-extrabold text-slate-800">{Kampus.inmateCount}</span>
-                        <span className="text-slate-400 text-[11px] ml-1">/ {Kampus.capacity} Kapasitas</span>
+                        <span className="font-extrabold text-slate-800">{pondok.inmateCount}</span>
+                        <span className="text-slate-400 text-[11px] ml-1">/ {pondok.capacity} Kapasitas</span>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -431,7 +433,7 @@ export default function YayasanReports() {
               ) : (
                 <tr>
                   <td colSpan={4} className="py-8 text-center text-slate-400 text-xs">
-                    Tidak ada data performa Kampus.
+                    Tidak ada data performa Pondok Pesantren.
                   </td>
                 </tr>
               )}

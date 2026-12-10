@@ -66,7 +66,7 @@ const Sidebar = ({ isSidebarOpen, isCollapsed, toggleSidebar, isMobileMenuOpen, 
 
     const updateFinanceCount = async () => {
       if (!getAuthToken()) return;
-      const activeRole = normalizeRole(currentRole || localStorage.getItem('role') || user?.role);
+      const activeRole = normalizeRole(currentRole || localStorage.getItem('sapakita_role') || user?.role);
       if (activeRole !== ROLES.SUPERADMIN && activeRole !== ROLES.FINANCE) {
         return;
       }
@@ -111,7 +111,7 @@ const Sidebar = ({ isSidebarOpen, isCollapsed, toggleSidebar, isMobileMenuOpen, 
     navigate('/login', { replace: true });
   };
   
-  const storedRole = localStorage.getItem('role') || localStorage.getItem('user_role') || user?.role;
+  const storedRole = localStorage.getItem('sapakita_role') || user?.role;
   const normalizedStored = normalizeRole(storedRole);
   const normalizedCurrent = normalizeRole(currentRole);
 

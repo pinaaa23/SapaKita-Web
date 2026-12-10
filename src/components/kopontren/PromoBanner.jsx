@@ -3,16 +3,16 @@ import { Clock, Sparkles, ShieldCheck, Zap, Check } from 'lucide-react';
 
 export default function PromoBanner() {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-5 sm:p-6 shadow-lg shadow-blue-950/20 border border-slate-800">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A5A55] via-[#0D7A73] to-[#14968C] text-white p-5 sm:p-6 shadow-lg shadow-teal-950/20 border border-teal-800">
       {/* Background ambient lighting */}
-      <div className="absolute right-0 top-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute right-0 top-0 w-80 h-80 bg-teal-300/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -right-6 -bottom-6 opacity-5 pointer-events-none">
         <Sparkles className="w-56 h-56 text-white" />
       </div>
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 text-teal-100 border border-white/20">
             <Sparkles className="w-3 h-3 text-amber-300" />
             <span>Katalog Resmi Paket Wartel</span>
           </div>

@@ -16,7 +16,7 @@ const KopontrenProtectedRoute = () => {
     return <Navigate to="/login" replace />;
   }
 
-  let currentRole = normalizeRole(authUser?.role) || normalizeRole(localStorage.getItem('role'));
+  let currentRole = normalizeRole(authUser?.role) || normalizeRole(localStorage.getItem('sapakita_role'));
   if (!currentRole && token && typeof token === 'string' && token.split('.').length === 3) {
     try {
       const decoded = JSON.parse(atob(token.split('.')[1]));

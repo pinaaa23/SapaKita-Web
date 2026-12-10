@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Wallet,
   CheckCircle,
@@ -279,11 +279,11 @@ export default function TopUpSaldoPage() {
         className={`relative overflow-hidden rounded-2xl p-6 sm:p-8 shadow-md text-white transition-all duration-300 ${
           saldoRendah
             ? 'bg-gradient-to-r from-amber-600 via-amber-500 to-rose-600'
-            : 'bg-gradient-to-r from-[#1565C0] to-[#0D47A1]'
+            : 'bg-gradient-to-r from-[#0D7A73] to-[#0A5A55]'
         }`}
       >
         <div className="absolute -right-8 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute right-24 top-0 w-32 h-32 bg-blue-300/20 rounded-full blur-xl pointer-events-none" />
+        <div className="absolute right-24 top-0 w-32 h-32 bg-teal-300/20 rounded-full blur-xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
@@ -314,7 +314,7 @@ export default function TopUpSaldoPage() {
               )}
             </div>
 
-            <p className="text-blue-100 text-xs sm:text-sm leading-relaxed">
+            <p className="text-teal-100 text-xs sm:text-sm leading-relaxed">
               Kuota menit operasional aktif dikelola langsung oleh Backend server dan terpotong otomatis saat penjualan paket komunikasi kepada warga binaan.
             </p>
           </div>
@@ -324,7 +324,7 @@ export default function TopUpSaldoPage() {
               <ShieldCheck className="w-4 h-4 text-emerald-300" />
               <span>{saldoRendah ? 'Status: Kuota Menit MeNISis' : 'Status: Siap Digunakan'}</span>
             </div>
-            <div className="text-[11px] text-blue-200/90 font-medium px-1">
+            <div className="text-[11px] text-teal-200/90 font-medium px-1">
               Pajak PPN 11% otomatis terhitung
             </div>
           </div>
@@ -352,15 +352,15 @@ export default function TopUpSaldoPage() {
                 onClick={() => setPaketTerpilih(isSelected ? null : option)}
                 className={`relative p-5 rounded-2xl border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'bg-[#F0F7FF] border-[#1565C0] shadow-md ring-2 ring-blue-500/10'
-                    : 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-xs'
+                    ? 'bg-teal-50/70 border-[#0D7A73] shadow-md ring-2 ring-[#0D7A73]/10'
+                    : 'bg-white border-slate-200 hover:border-teal-300 hover:shadow-xs'
                 }`}
               >
                 <div className="flex items-center justify-between mb-3">
                   <span
                     className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg ${
                       isSelected
-                        ? 'bg-blue-100 text-[#1565C0]'
+                        ? 'bg-teal-100 text-[#0D7A73]'
                         : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -375,7 +375,7 @@ export default function TopUpSaldoPage() {
                     <div
                       className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
                         isSelected
-                          ? 'border-[#1565C0] bg-[#1565C0] text-white'
+                          ? 'border-[#0D7A73] bg-[#0D7A73] text-white'
                           : 'border-slate-300 bg-white'
                       }`}
                     >
@@ -405,7 +405,7 @@ export default function TopUpSaldoPage() {
                   </div>
                   <div className="flex justify-between items-center text-xs pt-1 border-t border-dashed border-slate-200">
                     <span className="font-bold text-slate-700">Total Tagihan:</span>
-                    <span className="font-black text-[#1565C0]">{formatRupiah(total)}</span>
+                    <span className="font-black text-[#0D7A73]">{formatRupiah(total)}</span>
                   </div>
                 </div>
               </div>
@@ -415,7 +415,7 @@ export default function TopUpSaldoPage() {
 
         {/* Action Bar Sticky / Bawah */}
         {paketTerpilih && (
-          <div className="p-4 sm:p-5 bg-white border border-blue-200 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="p-4 sm:p-5 bg-white border border-teal-200 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
             <div>
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-500" />
@@ -428,7 +428,7 @@ export default function TopUpSaldoPage() {
                   Kuota: {menitValue.toLocaleString('id-ID')} Menit ({formatRupiah(nominalValue)})
                 </span>
                 <span className="text-xs text-slate-400">+ PPN 11%: {formatRupiah(ppnNominal)}</span>
-                <span className="text-sm sm:text-base font-black text-[#1565C0]">
+                <span className="text-sm sm:text-base font-black text-[#0D7A73]">
                   Total Tagihan: {formatRupiah(totalBayar)}
                 </span>
               </div>
@@ -437,7 +437,7 @@ export default function TopUpSaldoPage() {
             <button
               type="button"
               onClick={handleTopUpSekarang}
-              className="px-6 py-3 bg-[#1565C0] hover:bg-[#0D47A1] active:scale-[0.98] text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-sm shadow-blue-500/20 cursor-pointer shrink-0"
+              className="px-6 py-3 bg-[#0D7A73] hover:bg-[#0A5A55] active:scale-[0.98] text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-sm shadow-teal-500/20 cursor-pointer shrink-0"
             >
               <ArrowUpCircle className="w-4.5 h-4.5" />
               <span>Lanjut Upload Bukti & Kirim</span>
@@ -453,7 +453,7 @@ export default function TopUpSaldoPage() {
             {/* Header Modal */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#1565C0] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-teal-100 text-[#0D7A73] flex items-center justify-center">
                   <Wallet className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -498,31 +498,31 @@ export default function TopUpSaldoPage() {
                 </div>
                 <div className="flex justify-between pt-2 border-t border-slate-200 text-base">
                   <span className="font-bold text-slate-800">Total Transfer</span>
-                  <span className="font-black text-[#1565C0]">{formatRupiah(totalBayar)}</span>
+                  <span className="font-black text-[#0D7A73]">{formatRupiah(totalBayar)}</span>
                 </div>
               </div>
 
               {/* Rekening Default dari Finance (Highlight Card) */}
               {financeSetting && (
-                <div className="p-3.5 bg-gradient-to-br from-blue-50/90 to-indigo-50/70 border border-blue-200/90 rounded-2xl space-y-2">
+                <div className="p-3.5 bg-gradient-to-br from-teal-50/90 to-emerald-50/70 border border-teal-200/90 rounded-2xl space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-[10px]">
+                      <div className="w-6 h-6 rounded-lg bg-[#0D7A73] text-white flex items-center justify-center font-bold text-[10px]">
                         <CreditCard className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-xs font-bold text-blue-950">
+                      <span className="text-xs font-bold text-[#0A5A55]">
                         {financeSetting.bankName || 'Bank Mandiri'}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-600 text-white shadow-2xs">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#0D7A73] text-white shadow-2xs">
                       Default Resmi Finance
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between bg-white/90 p-2.5 rounded-xl border border-blue-100">
+                  <div className="flex items-center justify-between bg-white/90 p-2.5 rounded-xl border border-teal-100">
                     <div>
                       <p className="text-[10px] text-slate-500 font-medium">Nomor Rekening Penampung:</p>
-                      <p className="text-sm font-mono font-black text-blue-900 tracking-wider">
+                      <p className="text-sm font-mono font-black text-[#0A5A55] tracking-wider">
                         {financeSetting.accountNumber || '168-00-9988112-7'}
                       </p>
                       <p className="text-[11px] text-slate-700 font-semibold mt-0.5">
@@ -538,7 +538,7 @@ export default function TopUpSaldoPage() {
                           setTimeout(() => setCopiedRekening(false), 2000);
                         }
                       }}
-                      className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-[11px] font-bold border border-blue-200 transition flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-[#0D7A73] rounded-lg text-[11px] font-bold border border-teal-200 transition flex items-center gap-1 cursor-pointer"
                     >
                       {copiedRekening ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                       <span>{copiedRekening ? 'Tersalin' : 'Salin'}</span>
@@ -546,7 +546,7 @@ export default function TopUpSaldoPage() {
                   </div>
 
                   {financeSetting.qrisImageUrl && (
-                    <div className="flex items-center gap-3 p-2 bg-white/80 rounded-xl border border-blue-100">
+                    <div className="flex items-center gap-3 p-2 bg-white/80 rounded-xl border border-teal-100">
                       <img
                         src={financeSetting.qrisImageUrl}
                         alt="QRIS"
@@ -576,7 +576,7 @@ export default function TopUpSaldoPage() {
                   value={bankTarget}
                   onChange={(e) => setBankTarget(e.target.value)}
                   disabled={isProcessing}
-                  className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73]"
                 >
                   {financeSetting && (
                     <option value={`${financeSetting.bankName || 'Bank Mandiri'} - ${financeSetting.accountNumber || '168-00-9988112-7'} (a.n. ${financeSetting.accountHolder || 'PT Station Technology'})`}>
@@ -596,7 +596,7 @@ export default function TopUpSaldoPage() {
                 <label className="block text-xs font-bold text-slate-700">
                   Bukti Struk Transfer (JPG, PNG, PDF maks 10MB) <span className="text-rose-500">*</span>
                 </label>
-                <div className="relative border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-4 text-center transition bg-slate-50/50 hover:bg-blue-50/20">
+                <div className="relative border-2 border-dashed border-slate-200 hover:border-[#0D7A73] rounded-xl p-4 text-center transition bg-slate-50/50 hover:bg-teal-50/20">
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,application/pdf"
@@ -681,7 +681,7 @@ export default function TopUpSaldoPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0D7A73]/20 focus:border-[#0D7A73]"
             >
               <option value="ALL">Semua Status</option>
               <option value="PENDING">Menunggu (Pending)</option>
@@ -744,7 +744,7 @@ export default function TopUpSaldoPage() {
                         <td className="py-3.5 px-4 sm:px-6 text-right font-bold text-slate-700">
                           {formatRupiah(item.nominal)}
                         </td>
-                        <td className="py-3.5 px-4 sm:px-6 text-right font-black text-[#1565C0]">
+                        <td className="py-3.5 px-4 sm:px-6 text-right font-black text-[#0D7A73]">
                           {formatRupiah(item.totalBayar)}
                         </td>
                         <td className="py-3.5 px-4 sm:px-6">
@@ -753,7 +753,7 @@ export default function TopUpSaldoPage() {
                               href={item.proofUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0D7A73] hover:text-[#0A5A55] hover:underline"
                             >
                               <span>Lihat Bukti</span>
                               <ExternalLink className="w-3 h-3" />

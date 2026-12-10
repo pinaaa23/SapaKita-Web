@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { formatRupiah } from '../../utils/formatKopontren';
 import { BarChart3 } from 'lucide-react';
 
@@ -34,7 +34,7 @@ export default function BarChartSederhana({ data = [], periode = 'harian' }) {
       {/* Header Chart */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-6">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#1565C0] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-teal-50 text-[#0D7A73] flex items-center justify-center">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
@@ -67,7 +67,7 @@ export default function BarChartSederhana({ data = [], periode = 'harian' }) {
               {/* Tooltip Hover */}
               {isHovered && (
                 <div className="absolute -top-12 z-20 px-2.5 py-1.5 bg-slate-900 text-white rounded-lg shadow-lg text-[11px] whitespace-nowrap pointer-events-none transform -translate-x-1/2 left-1/2 animate-in fade-in">
-                  <div className="font-bold text-blue-300">{formatRupiah(item.nominal)}</div>
+                  <div className="font-bold text-teal-300">{formatRupiah(item.nominal)}</div>
                   <div className="text-[10px] text-slate-300">{item.count} Transaksi ({item.label})</div>
                   <div className="w-2 h-2 bg-slate-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                 </div>
@@ -80,8 +80,8 @@ export default function BarChartSederhana({ data = [], periode = 'harian' }) {
                   className={`w-full rounded-t-lg transition-all duration-300 ease-out ${
                     isAdaData
                       ? isHovered
-                        ? 'bg-[#0D47A1]'
-                        : 'bg-[#1565C0]'
+                        ? 'bg-[#0A5A55]'
+                        : 'bg-[#0D7A73]'
                       : 'bg-slate-200/60'
                   }`}
                 />
