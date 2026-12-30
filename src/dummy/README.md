@@ -1,6 +1,6 @@
-# Mode Demo (Trial Data) PasCall
+# Mode Demo (Trial Data) SapaKita
 
-Folder ini berisi sumber data tunggal (*single source of truth*) untuk mode demo/trial di aplikasi PasCall dan PasCall-Kantin.
+Folder ini berisi sumber data tunggal (*single source of truth*) untuk mode demo/trial di aplikasi SapaKita dan SapaKita-Kantin.
 
 ---
 
@@ -13,7 +13,7 @@ Mode demo **HANYA** akan aktif jika dua syarat terpenuhi:
 
 
 Saat mode demo aktif, sistem mencetak satu log notifikasi di console browser:
-`[PasCall] MODE DEMO aktif - memakai data contoh`
+`[SapaKita] MODE DEMO aktif - memakai data contoh`
 
 > **Catatan Keamanan:** Mode demo **TIDAK AKAN PERNAH AKTIF** pada build produksi (`npm run build`), sehingga data contoh tidak akan bocor ke lingkungan live/production.
 
@@ -53,11 +53,11 @@ Saat mode demo aktif, sistem mencetak satu log notifikasi di console browser:
 
 ---
 
-## 4. Sinkronisasi Antar Proyek (`PasCall` & `PasCall-Kantin`)
+## 4. Sinkronisasi Antar Proyek (`SapaKita` & `SapaKita-Kantin`)
 
-Web Operator Kantin dapat dijalankan baik di dalam proyek `PasCall` maupun sebagai proyek mandiri di `PasCall-Kantin`.
+Web Operator Kantin dapat dijalankan baik di dalam proyek `SapaKita` maupun sebagai proyek mandiri di `SapaKita-Kantin`.
 - Folder `src/dummy/` di kedua repositori memiliki struktur, fungsi, dan data yang **IDENTIK**.
-- Setiap penambahan atau perubahan data dummy di `PasCall/src/dummy/` **HARUS disalin sama persis** ke `PasCall-Kantin/src/dummy/`.
+- Setiap penambahan atau perubahan data dummy di `SapaKita/src/dummy/` **HARUS disalin sama persis** ke `SapaKita-Kantin/src/dummy/`.
 
 ---
 

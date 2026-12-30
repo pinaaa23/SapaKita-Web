@@ -37,10 +37,10 @@ import {
 } from '../../services/kopontren/saldoService';
 
 const BANK_OPTIONS = [
-  'BCA - 0123456789 (a.n Sadewa Finance)',
-  'BRI - 9876543210 (a.n Sadewa Finance)',
-  'Mandiri - 1370012345678 (a.n Sadewa Finance)',
-  'BNI - 0987654321 (a.n Sadewa Finance)',
+  'BCA - 0123456789 (a.n SapaKita Finance)',
+  'BRI - 9876543210 (a.n SapaKita Finance)',
+  'Mandiri - 1370012345678 (a.n SapaKita Finance)',
+  'BNI - 0987654321 (a.n SapaKita Finance)',
 ];
 
 export default function TopUpSaldoPage() {

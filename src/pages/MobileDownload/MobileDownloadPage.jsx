@@ -149,9 +149,9 @@ export default function MobileDownloadPage() {
             {/* Top Brand Banner */}
             <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 p-6 text-center text-white relative">
               <div className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider mb-2 border border-white/30">
-                Aplikasi Resmi Wartel Sadewa
+                Aplikasi Resmi Wartel SapaKita
               </div>
-              <h1 className="text-2xl font-extrabold tracking-tight">Sadewa Mobile</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight">SapaKita Mobile</h1>
               <p className="text-xs text-blue-100 mt-1 max-w-xs mx-auto opacity-90 leading-relaxed">
                 Platform Komunikasi Khusus Warga Binaan Pemasyarakatan (WBP) Unit Pelaksana Teknis (UPT)
               </p>
@@ -210,7 +210,7 @@ export default function MobileDownloadPage() {
                   className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-bold text-base shadow-xl shadow-blue-600/30 transition-all transform active:scale-[0.98]"
                 >
                   <Download className="w-5 h-5 animate-bounce-subtle" />
-                  <span>Unduh Aplikasi Sadewa (APK)</span>
+                  <span>Unduh Aplikasi SapaKita (APK)</span>
                 </button>
 
                 {downloadStarted && (
@@ -271,7 +271,7 @@ export default function MobileDownloadPage() {
 
       {/* Footer */}
       <div className="w-full max-w-md mx-auto text-center mt-6 text-[11px] text-slate-500 relative z-10">
-        © 2026 Sadewa Mobile. Hak Cipta Dilindungi Undang-Undang.
+        © 2026 SapaKita Mobile. Hak Cipta Dilindungi Undang-Undang.
       </div>
     </div>
   );

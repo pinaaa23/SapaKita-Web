@@ -486,7 +486,7 @@ const Transactions = () => {
           if (!selectedTrx) return;
           const textContent = `
 ==================================================
-           SADEWA CANTEEN RECEIPT
+           SAPAKITA CANTEEN RECEIPT
 ==================================================
 ID Transaksi     : ${selectedTrx.id}
 Status           : ${selectedTrx.status}

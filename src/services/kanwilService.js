@@ -1,6 +1,6 @@
 /**
  * Service Modul Kantor Wilayah (Kanwil)
- * Terhubung langsung ke PasCall Backend API (/api/kanwil, /api/branches, /api/dashboard, /api/inmates)
+ * Terhubung langsung ke SapaKita Backend API (/api/kanwil, /api/branches, /api/dashboard, /api/inmates)
  * Mendukung fallback offline jika backend belum siap.
  */
 

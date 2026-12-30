@@ -1,7 +1,7 @@
 /**
  * Finance Service (Modul Keuangan & Penagihan Pembagian Hasil 4 Pihak)
  * ====================================================================
- * Terhubung langsung ke Backend REST API PasCall:
+ * Terhubung langsung ke Backend REST API SapaKita:
  * - GET   /api/finance/summary?month=&year=
  * - GET   /api/finance/reports?year=&branchId=
  * - GET   /api/finance/billings?month=&year=&branchId=&status=&search=

@@ -32,9 +32,9 @@ SapaKita menyediakan sarana telekomunikasi modern (Panggilan Suara dan Panggilan
 
 ## 2. MATRIKS PERUBAHAN ISTILAH & ENUM (REBRANDING MAPPING)
 
-Untuk menjamin konsistensi 100% pada seluruh baris kode, dokumentasi API, skema database, dan antarmuka pengguna (UI/UX), tabel berikut menjadi acuan mutlak perubahan terminologi dari sistem lama (Sadewa / PasCall) ke **SapaKita**:
+Untuk menjamin konsistensi 100% pada seluruh baris kode, dokumentasi API, skema database, dan antarmuka pengguna (UI/UX), tabel berikut menjadi acuan mutlak perubahan terminologi dari sistem lama (SapaKita / SapaKita) ke **SapaKita**:
 
-| Terminologi Lama (Sadewa - Lapas) | Terminologi Baru (SapaKita - Pesantren) | Keterangan & Konteks Penggunaan |
+| Terminologi Lama (SapaKita - Lapas) | Terminologi Baru (SapaKita - Pesantren) | Keterangan & Konteks Penggunaan |
 |---|---|---|
 | **WBP (Warga Binaan Pemasyarakatan)** | **Santri / Santriwati** | Pengguna pemilik akun pemanggil di bilik wartel pesantren. |
 | **Nomor Registrasi WBP / NIP** | **NIS (Nomor Induk Santri)** | Identitas alfanumerik unik santri untuk login ke bilik. |
@@ -45,7 +45,7 @@ Untuk menjamin konsistensi 100% pada seluruh baris kode, dokumentasi API, skema 
 | **Kantin Lapas / Canteen** | **Koperasi Pondok Pesantren (Kopontren)** | Unit usaha pesantren tempat santri membeli voucher panggilan. |
 | **Inkopasindo** | **DITIADAKAN / DIHAPUS** | **Role, menu, dan bagi hasil Inkopasindo dihapus 100%.** |
 | **Blok / Kamar Sel** | **Asrama / Kamar Santri** | Lokasi gedung asrama santri (misal: "Asrama Al-Fatih / Kamar 04"). |
-| **Sadewa / PasCall** | **SapaKita** | Identitas platform, nama aplikasi, dan domain operasional. |
+| **SapaKita / SapaKita** | **SapaKita** | Identitas platform, nama aplikasi, dan domain operasional. |
 
 ---
 
@@ -282,7 +282,7 @@ sequenceDiagram
     
     alt Kanal WhatsApp Terdeteksi
         BE->>LK: Create Room (roomId) & Generate Inmate Token
-        BE->>WA: Kirim Chat WA ke Nomor Ibu berisi Link: https://admin.pascall.id/room/[roomId]
+        BE->>WA: Kirim Chat WA ke Nomor Ibu berisi Link: https://admin.sapakita.id/room/[roomId]
         BE-->>Tablet: Return Join Token Bilik & Mulai Dering (Ring 180s)
         Wali->>Wali: Ketuk tautan di pesan WhatsApp (Buka Chrome/Safari)
         Wali->>LK: Join Room via WebRTC
@@ -299,7 +299,7 @@ sequenceDiagram
 
 ### 5.4. Alur Pemutusan Otomatis, Perekaman & Transkripsi Teks AI
 1. **Countdown & Hard Stop:** Sistem memantau detik pemakaian secara ketat. Ketika sisa durasi voucher santri tersisa 60 detik, bilik menampilkan peringatan audio/visual. Saat durasi tepat mencapai batas voucher, panggilan diputus secara otomatis oleh server (`TIMEOUT_EXPIRED`).
-2. **Perekaman Egress:** Selama panggilan berlangsung, LiveKit Egress merekam aliran audio/video dan mengunggahnya langsung ke bucket MinIO `pascall-recordings`.
+2. **Perekaman Egress:** Selama panggilan berlangsung, LiveKit Egress merekam aliran audio/video dan mengunggahnya langsung ke bucket MinIO `sapakita-recordings`.
 3. **Trigger Antrean STT AI:** Setelah rekaman selesai, record disimpan di database dan dimasukkan ke antrean BullMQ `transcription-queue`.
 4. **Transkripsi Otomatis (Whisper AI):** Worker memproses berkas audio dan menghasilkan naskah percakapan lengkap yang disimpan ke kolom `transcriptText` pada tabel `Recording`.
 5. **Akses Pengawasan:** Pimpinan Kampus dan Supervisor dapat membuka riwayat rekaman kapan saja, memutar pemutar audio/video presigned, dan membaca transkrip teks percakapan.
@@ -613,7 +613,7 @@ model WartelBooth {
 
 ---
 
-## 10. RANGKUMAN PENYESUAIAN KODE DARI SADEWA KE SAPAKITA
+## 10. RANGKUMAN PENYESUAIAN KODE DARI SAPAKITA KE SAPAKITA
 
 Bagi tim rekayasa perangkat lunak dan agen AI yang melanjutkan implementasi kode dari repositori eksisting, langkah refactoring yang harus dijalankan adalah:
 1. **Pembersihan Modul Inkopasindo:** Hapus rute `/inkopasindo`, file view terkait inkopasindo di frontend, dan enum `Role.INKOPASINDO` di Prisma.

@@ -134,7 +134,7 @@ const Reports = () => {
 
       const filename = `Laporan_Analitik_Nasional_${periodFilter}.xlsx`;
       const success = exportToExcel(rows, filename, 'Laporan Nasional', {
-        title: 'LAPORAN ANALITIK & PENDAPATAN NASIONAL SADEWA',
+        title: 'LAPORAN ANALITIK & PENDAPATAN NASIONAL SAPAKITA',
         subtitle: 'Laporan Konsolidasi Seluruh UPT Pemasyarakatan Indonesia',
         metadata: {
           'Tingkat': 'Pusat / Nasional',

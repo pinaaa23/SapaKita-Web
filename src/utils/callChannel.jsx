@@ -2,7 +2,7 @@ import React from 'react';
 import { Globe, Smartphone } from 'lucide-react';
 
 /**
- * Konstanta Jalur Panggilan PasCall
+ * Konstanta Jalur Panggilan SapaKita
  */
 export const CALL_CHANNELS = {
   ALL: 'All',

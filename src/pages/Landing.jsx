@@ -684,7 +684,7 @@ export default function Landing() {
               {/* 5. Mockup image */}
               <img
                 src={mockupPascall}
-                alt="Mockup Aplikasi Sadewa"
+                alt="Mockup Aplikasi SapaKita"
                 className="relative z-10 w-full h-auto object-contain max-w-full block pointer-events-none"
               />
             </div>

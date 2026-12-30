@@ -1,5 +1,5 @@
 /**
- * Mock Storage Helper untuk PasCall Superadmin
+ * Mock Storage Helper untuk SapaKita Superadmin
  * Digunakan untuk menyimpan data sementara di localStorage FE
  * ketika endpoint backend belum tersedia.
  * 
@@ -54,7 +54,7 @@ export const removeStorageItem = (key) => {
 };
 
 // ============================================================================
-// MOCK UPT / CABANG (Key: pascall_mock_upt)
+// MOCK UPT / CABANG (Key: sapakita_mock_upt)
 // ============================================================================
 
 /**
@@ -157,7 +157,7 @@ export const deleteMockUpt = (id) => {
 };
 
 // ============================================================================
-// MOCK NARAPIDANA UNTUK SUPERADMIN (Key: pascall_mock_napi)
+// MOCK NARAPIDANA UNTUK SUPERADMIN (Key: sapakita_mock_napi)
 // ============================================================================
 
 // 5 data contoh awal napi (nama, NIP, UPT) dibuat sekali saat localStorage kosong

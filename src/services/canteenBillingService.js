@@ -1,5 +1,5 @@
 /**
- * Service Layer Tagihan Kantin Berbasis Detik Panggilan (PasCall)
+ * Service Layer Tagihan Kantin Berbasis Detik Panggilan (SapaKita)
  * ============================================================================
  * Menghitung tagihan kantin menggunakan rumus baru:
  *   Tagihan = Total Detik x Tarif per Detik x Persen Negosiasi

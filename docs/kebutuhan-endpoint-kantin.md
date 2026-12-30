@@ -1,6 +1,6 @@
-# Kebutuhan Endpoint API Back End - Web Operator Kantin (PasCall)
+# Kebutuhan Endpoint API Back End - Web Operator Kantin (SapaKita)
 
-Dokumen ini merangkum seluruh hasil *cross-check* dan kebutuhan endpoint backend (BE) untuk modul antarmuka **Operator / Kasir Kantin** pada aplikasi PasCall. Dokumen ini disusun berdasarkan penelusuran seluruh halaman aktif pada `src/pages/kantin/`, komponen `src/components/kantin/`, layanan `src/services/kantin/`, context `AuthContext`, serta layout `KantinLayout.jsx`.
+Dokumen ini merangkum seluruh hasil *cross-check* dan kebutuhan endpoint backend (BE) untuk modul antarmuka **Operator / Kasir Kantin** pada aplikasi SapaKita. Dokumen ini disusun berdasarkan penelusuran seluruh halaman aktif pada `src/pages/kantin/`, komponen `src/components/kantin/`, layanan `src/services/kantin/`, context `AuthContext`, serta layout `KantinLayout.jsx`.
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * Data Dummy Komprehensif Rekaman Panggilan PasCall (UPT)
+ * Data Dummy Komprehensif Rekaman Panggilan SapaKita (UPT)
  * Digunakan untuk pengujian pemutaran audio, transkrip percakapan, pagination, dan filter.
  */
 export const mockRecordings = [

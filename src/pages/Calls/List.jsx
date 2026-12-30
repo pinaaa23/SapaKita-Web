@@ -712,7 +712,7 @@ const CallsList = () => {
           </div>
         </div>
 
-        {/* Panel Pemutar Audio Standar PasCall */}
+        {/* Panel Pemutar Audio Standar SapaKita */}
         {selectedRecording && (
           <div className="w-full xl:w-[380px] shrink-0 sticky top-4 animate-in fade-in slide-in-from-right-3 duration-300">
             <AudioPlayerPanel

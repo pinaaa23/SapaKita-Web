@@ -1,7 +1,7 @@
-# DOKUMEN KEBUTUHAN BACKEND (BE) - SISTEM SADEWA
+# DOKUMEN KEBUTUHAN BACKEND (BE) - SISTEM SAPAKITA
 **Status Dokumen:** Hasil Audit Komprehensif Arsitektur Frontend & Backend  
 **Tanggal Audit:** 23 Oktober 2026  
-**Target Pengembang:** Tim Backend PasCall / Sadewa (PasCall-BackEnd)  
+**Target Pengembang:** Tim Backend SapaKita / SapaKita (SapaKita-BackEnd)  
 **Tujuan Dokumen:** Spesifikasi teknis kesenjangan endpoint, agregasi data, perbaikan isolasi data tenant/branch, penyesuaian payload response, dan panduan migrasi domain email akun.
 
 ---
@@ -15,8 +15,8 @@
    - [A.4. Analisis Kontrak Tarif Kantin & Tagihan Bulanan: Izin Role Kanwil & SPV](#a4-analisis-kontrak-tarif-kantin--tagihan-bulanan-izin-role-kanwil--spv)
    - [A.5. Analisis Ringkasan Dashboard SPV & UPT](#a5-analisis-ringkasan-dashboard-spv--upt)
    - [A.6. Tabel Spesifikasi Kebutuhan Endpoint & Field Response](#a6-tabel-spesifikasi-kebutuhan-endpoint--field-response)
-3. [Bagian B: Audit Migrasi Domain Email Akun (`@pascall.id` -> `[DOMAIN_BARU]`)](#3-bagian-b-audit-migrasi-domain-email-akun-pascallid---domain_baru)
-   - [B.1. Inventaris Seluruh Kemunculan `pascall.id` di FE dan BE](#b1-inventaris-seluruh-kemunculan-pascallid-di-fe-dan-be)
+3. [Bagian B: Audit Migrasi Domain Email Akun (`@sapakita.id` -> `[DOMAIN_BARU]`)](#3-bagian-b-audit-migrasi-domain-email-akun-sapakitaid---domain_baru)
+   - [B.1. Inventaris Seluruh Kemunculan `sapakita.id` di FE dan BE](#b1-inventaris-seluruh-kemunculan-sapakitaid-di-fe-dan-be)
    - [B.2. Analisis Dampak Database & Skrip Migrasi Akun Eksisting](#b2-analisis-dampak-database--skrip-migrasi-akun-eksisting)
    - [B.3. Audit Validasi Format Email di Backend](#b3-audit-validasi-format-email-di-backend)
    - [B.4. Mekanisme Pembuatan Email Otomatis di Frontend](#b4-mekanisme-pembuatan-email-otomatis-di-frontend)
@@ -26,17 +26,17 @@
 
 ## 1. RINGKASAN EKSEKUTIF AUDIT
 
-Audit menyeluruh (read-only) telah dilakukan pada repositori Frontend (`PasCall/`) dan Backend (`PasCall-BackEnd/`). Audit ini berfokus pada:
+Audit menyeluruh (read-only) telah dilakukan pada repositori Frontend (`SapaKita/`) dan Backend (`SapaKita-BackEnd/`). Audit ini berfokus pada:
 1. Kesesuaian konsumsi API pada role **Superadmin**, **Kanwil**, **Kepala UPT**, **Supervisor (SPV)**, dan **Kantin**.
 2. Kesiapan endpoint untuk fitur analitik terkini (agregasi jalur Web/GSM, pemutaran rekaman, billing kantin).
 3. Evaluasi kebocoran data multi-tenant (paket global bawaan yang mencemari cabang baru).
-4. Pemetaan lengkap dan mitigasi pergantian domain email lama `@pascall.id` menuju `[DOMAIN_BARU]`.
+4. Pemetaan lengkap dan mitigasi pergantian domain email lama `@sapakita.id` menuju `[DOMAIN_BARU]`.
 
 ### Rekapitulasi Temuan Kunci:
 - **Kebutuhan Endpoint Agregat Baru / Kurang:** Terdapat **4 endpoint baru / revisi filter query** yang mendesak untuk menghilangkan kalkulasi parsial di FE dan mock data.
 - **Kesenjangan Response / Payload:** Terdapat **2 controller/service** di BE yang tidak mengekspos field penting (seperti `targetPhone` pada rekaman panggilan dan kebocoran `branchId: null` pada query paket & dashboard).
 - **Otorisasi Role (RBAC):** Role `KANWIL_ADMIN` mengalami **403 Forbidden** pada endpoint kontrak tarif kantin dan rincian panggilan billing kantin, padahal Kanwil memiliki fungsi pengawasan di tingkat wilayah.
-- **Total Kemunculan Domain `@pascall.id`:** Ditemukan **70 kemunculan** di seluruh kode dan dokumen (37 di Frontend dan 33 di Backend).
+- **Total Kemunculan Domain `@sapakita.id`:** Ditemukan **70 kemunculan** di seluruh kode dan dokumen (37 di Frontend dan 33 di Backend).
 
 ---
 
@@ -194,59 +194,59 @@ Berikut adalah rincian lengkap endpoint yang dibutuhkan atau perlu disesuaikan o
 
 ---
 
-## 3. BAGIAN B: AUDIT MIGRASI DOMAIN EMAIL AKUN (`@pascall.id` -> `[DOMAIN_BARU]`)
+## 3. BAGIAN B: AUDIT MIGRASI DOMAIN EMAIL AKUN (`@sapakita.id` -> `[DOMAIN_BARU]`)
 
-Domain email akun lama `@pascall.id` akan diperbarui secara serentak ke domain baru: `[DOMAIN_BARU]`.
+Domain email akun lama `@sapakita.id` akan diperbarui secara serentak ke domain baru: `[DOMAIN_BARU]`.
 Berikut adalah hasil penelusuran menyeluruh (grep) pada seluruh file FE dan BE.
 
-### B.1. Inventaris Seluruh Kemunculan `pascall.id` di FE dan BE
+### B.1. Inventaris Seluruh Kemunculan `sapakita.id` di FE dan BE
 
-#### 1. Sisi Frontend (`PasCall/`) - Total: 37 Kemunculan
+#### 1. Sisi Frontend (`SapaKita/`) - Total: 37 Kemunculan
 | No | File | Baris | Jenis | Deskripsi Singkat | Saran Perubahan |
 |---|---|---|---|---|---|
-| 1 | `src/pages/Branches/Create.jsx` | 29 | **Kode (Konstanta)** | `export const ADMIN_EMAIL_DOMAIN = 'pascall.id';` | Ganti `'pascall.id'` dengan `[DOMAIN_BARU]` (atau ambil dari `import.meta.env.VITE_EMAIL_DOMAIN`) |
-| 2 | `src/pages/kanwil/branches/Create.jsx` | 28 | **Kode (Konstanta)** | `export const ADMIN_EMAIL_DOMAIN = 'pascall.id';` | Ganti `'pascall.id'` dengan `[DOMAIN_BARU]` (atau ambil dari env) |
-| 3 | `src/pages/branch/users/Create.jsx` | 83 | **Kode (Generator)** | Komentar `// Format: peran.nama.cabang@pascall.id` | Perbarui komentar ke `@ [DOMAIN_BARU]` |
-| 4 | `src/pages/branch/users/Create.jsx` | 105 | **Kode (Generator)** | Template string `${rolePrefix}.${cleanName}.${cleanBranch}@pascall.id` | Ganti `@pascall.id` dengan `@[DOMAIN_BARU]` |
-| 5 | `src/pages/branch/users/Create.jsx` | 126 | **Kode (Generator)** | Template string `${rolePrefix}.${cleanBranch}@pascall.id` | Ganti `@pascall.id` dengan `@[DOMAIN_BARU]` |
-| 6 | `src/pages/branch/users/Create.jsx` | 519 | **Contoh Teks (Placeholder)** | `placeholder="spv.budi.lapas-a@pascall.id"` | Ganti ke `spv.budi.lapas-a@[DOMAIN_BARU]` |
-| 7 | `src/pages/branch/users/Create.jsx` | 528 | **Teks Tampilan (Keterangan)** | `Format otomatis: peran.nama.cabang@pascall.id` | Ganti ke `...@[DOMAIN_BARU]` |
-| 8 | `src/pages/kanwil/Create.jsx` | 33 | **Kode (Konstanta)** | Komentar `// Format: admin.[slug-kanwil]@pascall.id` | Perbarui komentar ke `@ [DOMAIN_BARU]` |
-| 9 | `src/pages/kanwil/Create.jsx` | 80 | **Kode (Generator)** | Template string `admin.${slug}@pascall.id` | Ganti `@pascall.id` dengan `@[DOMAIN_BARU]` |
-| 10 | `src/pages/kanwil/Create.jsx` | 95 | **Kode (Generator)** | Template string `admin.${slug}@pascall.id` | Ganti `@pascall.id` dengan `@[DOMAIN_BARU]` |
-| 11 | `src/pages/kanwil/Create.jsx` | 163 | **Kode (Generator)** | Template string `admin.${slug}@pascall.id` | Ganti `@pascall.id` dengan `@[DOMAIN_BARU]` |
-| 12 | `src/pages/kanwil/Create.jsx` | 367 | **Contoh Teks (Keterangan)** | Teks panduan `admin.jabar@pascall.id` | Ganti ke `admin.jabar@[DOMAIN_BARU]` |
-| 13 | `src/pages/kanwil/Create.jsx` | 406 | **Contoh Teks (Placeholder)** | `placeholder="admin.jabar@pascall.id"` | Ganti ke `admin.jabar@[DOMAIN_BARU]` |
-| 14 | `src/pages/kanwil/Create.jsx` | 549 | **Teks Tampilan (Review)** | Keterangan `admin.<slug>@pascall.id` | Ganti ke `admin.<slug>@[DOMAIN_BARU]` |
-| 15 | `src/pages/kanwil/Create.jsx` | 559 | **Teks Tampilan (Review)** | Keterangan format email `@pascall.id` | Ganti ke `@[DOMAIN_BARU]` |
-| 16 | `src/pages/Login.jsx` | 82 | **Mock / Default** | `superadmin@pascall.id` (Quick Login Superadmin) | Ganti ke `superadmin@[DOMAIN_BARU]` |
-| 17 | `src/pages/Login.jsx` | 95 | **Mock / Default** | `kanwil.jabar@pascall.id` (Quick Login Kanwil) | Ganti ke `kanwil.jabar@[DOMAIN_BARU]` |
-| 18 | `src/pages/Login.jsx` | 105 | **Mock / Default** | `kalapas.cipinang@pascall.id` (Quick Login Kalapas) | Ganti ke `kalapas.cipinang@[DOMAIN_BARU]` |
-| 19 | `src/pages/Login.jsx` | 118 | **Mock / Default** | `spv.cipinang@pascall.id` (Quick Login SPV) | Ganti ke `spv.cipinang@[DOMAIN_BARU]` |
-| 20 | `src/pages/Login.jsx` | 131 | **Mock / Default** | `kantin.cipinang@pascall.id` (Quick Login Kantin) | Ganti ke `kantin.cipinang@[DOMAIN_BARU]` |
-| 21 | `src/pages/Login.jsx` | 370 | **Contoh Teks (Placeholder)** | `placeholder="nama@pascall.id"` | Ganti ke `nama@[DOMAIN_BARU]` |
-| 22 | `src/pages/Login.jsx` | 596 | **Teks Tampilan (Bantuan)** | Keterangan bantuan login `admin@pascall.id` | Ganti ke `admin@[DOMAIN_BARU]` |
-| 23 | `src/pages/Landing.jsx` | 1577 | **Teks Tampilan** | `mailto:cs@pascall.id` | Ganti ke `mailto:cs@[DOMAIN_BARU]` |
-| 24 | `src/pages/Landing.jsx` | 1579 | **Teks Tampilan** | Teks `cs@pascall.id` | Ganti ke `cs@[DOMAIN_BARU]` |
-| 25 | `src/pages/LandingAdmin.jsx` | 677 | **Teks Tampilan** | `mailto:cs@pascall.id` | Ganti ke `mailto:cs@[DOMAIN_BARU]` |
-| 26 | `src/pages/LandingAdmin.jsx` | 678 | **Teks Tampilan** | Teks `cs@pascall.id` | Ganti ke `cs@[DOMAIN_BARU]` |
-| 27 | `src/pages/LandingAdmin.jsx` | 728 | **Teks Tampilan** | `mailto:cs@pascall.id` | Ganti ke `mailto:cs@[DOMAIN_BARU]` |
-| 28 | `src/pages/LandingAdmin.jsx` | 730 | **Teks Tampilan** | Teks `cs@pascall.id` | Ganti ke `cs@[DOMAIN_BARU]` |
-| 29 | `src/dummy/kanwil/kanwilData.js` | 13, 23, 33, 43 | **Mock Data** | Email kanwil: `kanwil.dki@pascall.id`, `kanwil.jabar@pascall.id`, dll. (4 baris) | Ganti ke `@[DOMAIN_BARU]` |
+| 1 | `src/pages/Branches/Create.jsx` | 29 | **Kode (Konstanta)** | `export const ADMIN_EMAIL_DOMAIN = 'sapakita.id';` | Ganti `'sapakita.id'` dengan `[DOMAIN_BARU]` (atau ambil dari `import.meta.env.VITE_EMAIL_DOMAIN`) |
+| 2 | `src/pages/kanwil/branches/Create.jsx` | 28 | **Kode (Konstanta)** | `export const ADMIN_EMAIL_DOMAIN = 'sapakita.id';` | Ganti `'sapakita.id'` dengan `[DOMAIN_BARU]` (atau ambil dari env) |
+| 3 | `src/pages/branch/users/Create.jsx` | 83 | **Kode (Generator)** | Komentar `// Format: peran.nama.cabang@sapakita.id` | Perbarui komentar ke `@ [DOMAIN_BARU]` |
+| 4 | `src/pages/branch/users/Create.jsx` | 105 | **Kode (Generator)** | Template string `${rolePrefix}.${cleanName}.${cleanBranch}@sapakita.id` | Ganti `@sapakita.id` dengan `@[DOMAIN_BARU]` |
+| 5 | `src/pages/branch/users/Create.jsx` | 126 | **Kode (Generator)** | Template string `${rolePrefix}.${cleanBranch}@sapakita.id` | Ganti `@sapakita.id` dengan `@[DOMAIN_BARU]` |
+| 6 | `src/pages/branch/users/Create.jsx` | 519 | **Contoh Teks (Placeholder)** | `placeholder="spv.budi.lapas-a@sapakita.id"` | Ganti ke `spv.budi.lapas-a@[DOMAIN_BARU]` |
+| 7 | `src/pages/branch/users/Create.jsx` | 528 | **Teks Tampilan (Keterangan)** | `Format otomatis: peran.nama.cabang@sapakita.id` | Ganti ke `...@[DOMAIN_BARU]` |
+| 8 | `src/pages/kanwil/Create.jsx` | 33 | **Kode (Konstanta)** | Komentar `// Format: admin.[slug-kanwil]@sapakita.id` | Perbarui komentar ke `@ [DOMAIN_BARU]` |
+| 9 | `src/pages/kanwil/Create.jsx` | 80 | **Kode (Generator)** | Template string `admin.${slug}@sapakita.id` | Ganti `@sapakita.id` dengan `@[DOMAIN_BARU]` |
+| 10 | `src/pages/kanwil/Create.jsx` | 95 | **Kode (Generator)** | Template string `admin.${slug}@sapakita.id` | Ganti `@sapakita.id` dengan `@[DOMAIN_BARU]` |
+| 11 | `src/pages/kanwil/Create.jsx` | 163 | **Kode (Generator)** | Template string `admin.${slug}@sapakita.id` | Ganti `@sapakita.id` dengan `@[DOMAIN_BARU]` |
+| 12 | `src/pages/kanwil/Create.jsx` | 367 | **Contoh Teks (Keterangan)** | Teks panduan `admin.jabar@sapakita.id` | Ganti ke `admin.jabar@[DOMAIN_BARU]` |
+| 13 | `src/pages/kanwil/Create.jsx` | 406 | **Contoh Teks (Placeholder)** | `placeholder="admin.jabar@sapakita.id"` | Ganti ke `admin.jabar@[DOMAIN_BARU]` |
+| 14 | `src/pages/kanwil/Create.jsx` | 549 | **Teks Tampilan (Review)** | Keterangan `admin.<slug>@sapakita.id` | Ganti ke `admin.<slug>@[DOMAIN_BARU]` |
+| 15 | `src/pages/kanwil/Create.jsx` | 559 | **Teks Tampilan (Review)** | Keterangan format email `@sapakita.id` | Ganti ke `@[DOMAIN_BARU]` |
+| 16 | `src/pages/Login.jsx` | 82 | **Mock / Default** | `superadmin@sapakita.id` (Quick Login Superadmin) | Ganti ke `superadmin@[DOMAIN_BARU]` |
+| 17 | `src/pages/Login.jsx` | 95 | **Mock / Default** | `kanwil.jabar@sapakita.id` (Quick Login Kanwil) | Ganti ke `kanwil.jabar@[DOMAIN_BARU]` |
+| 18 | `src/pages/Login.jsx` | 105 | **Mock / Default** | `kalapas.cipinang@sapakita.id` (Quick Login Kalapas) | Ganti ke `kalapas.cipinang@[DOMAIN_BARU]` |
+| 19 | `src/pages/Login.jsx` | 118 | **Mock / Default** | `spv.cipinang@sapakita.id` (Quick Login SPV) | Ganti ke `spv.cipinang@[DOMAIN_BARU]` |
+| 20 | `src/pages/Login.jsx` | 131 | **Mock / Default** | `kantin.cipinang@sapakita.id` (Quick Login Kantin) | Ganti ke `kantin.cipinang@[DOMAIN_BARU]` |
+| 21 | `src/pages/Login.jsx` | 370 | **Contoh Teks (Placeholder)** | `placeholder="nama@sapakita.id"` | Ganti ke `nama@[DOMAIN_BARU]` |
+| 22 | `src/pages/Login.jsx` | 596 | **Teks Tampilan (Bantuan)** | Keterangan bantuan login `admin@sapakita.id` | Ganti ke `admin@[DOMAIN_BARU]` |
+| 23 | `src/pages/Landing.jsx` | 1577 | **Teks Tampilan** | `mailto:cs@sapakita.id` | Ganti ke `mailto:cs@[DOMAIN_BARU]` |
+| 24 | `src/pages/Landing.jsx` | 1579 | **Teks Tampilan** | Teks `cs@sapakita.id` | Ganti ke `cs@[DOMAIN_BARU]` |
+| 25 | `src/pages/LandingAdmin.jsx` | 677 | **Teks Tampilan** | `mailto:cs@sapakita.id` | Ganti ke `mailto:cs@[DOMAIN_BARU]` |
+| 26 | `src/pages/LandingAdmin.jsx` | 678 | **Teks Tampilan** | Teks `cs@sapakita.id` | Ganti ke `cs@[DOMAIN_BARU]` |
+| 27 | `src/pages/LandingAdmin.jsx` | 728 | **Teks Tampilan** | `mailto:cs@sapakita.id` | Ganti ke `mailto:cs@[DOMAIN_BARU]` |
+| 28 | `src/pages/LandingAdmin.jsx` | 730 | **Teks Tampilan** | Teks `cs@sapakita.id` | Ganti ke `cs@[DOMAIN_BARU]` |
+| 29 | `src/dummy/kanwil/kanwilData.js` | 13, 23, 33, 43 | **Mock Data** | Email kanwil: `kanwil.dki@sapakita.id`, `kanwil.jabar@sapakita.id`, dll. (4 baris) | Ganti ke `@[DOMAIN_BARU]` |
 | 30 | `src/services/mockData.js` | 130–150 | **Mock Data** | Beragam email mock petugas & admin cabang (21 kemunculan) | Ganti ke `@[DOMAIN_BARU]` |
 | 31 | `README.md` | 79, 87, 88 | **Dokumentasi** | Panduan kredensial default sistem | Perbarui dokumentasi ke `[DOMAIN_BARU]` |
 
 ---
 
-#### 2. Sisi Backend (`PasCall-BackEnd/`) - Total: 33 Kemunculan
+#### 2. Sisi Backend (`SapaKita-BackEnd/`) - Total: 33 Kemunculan
 | No | File | Baris | Jenis | Deskripsi Singkat | Saran Perubahan |
 |---|---|---|---|---|---|
-| 1 | `prisma/seed.ts` | 31 | **Seed Data** | Email default superadmin: `email: 'superadmin@pascall.id'` | Ganti ke `'superadmin@[DOMAIN_BARU]'` |
-| 2 | `prisma/seed.ts` | 39 | **Seed Log** | Log console: `Superadmin ready: superadmin@pascall.id` | Ganti ke `superadmin@[DOMAIN_BARU]` |
-| 3 | `src/modules/branch/branch.dto.ts` | 41 | **Kode (Fallback Default)** | `const defaultEmail = \`kepala.${cleanSlug \|\| 'upt'}@pascall.id\`;` | **KRUSIAL**: Ganti `@pascall.id` dengan domain baru atau `process.env.DEFAULT_EMAIL_DOMAIN` |
-| 4 | `src/docs/openapi.yaml` | 691, 1249, 1298, 1304, 1405 | **Dokumentasi API** | Contoh email pengguna: `user@pascall.id`, `supervisor@pascall.id`, dll. | Ganti seluruh contoh email menjadi `@[DOMAIN_BARU]` |
-| 5 | `src/docs/openapi.yaml` | 1656, 1670, 2016 | **Dokumentasi API** | Contoh URL MinIO & webhook: `https://storage.pascall.id/...` | Ganti domain storage ke `[DOMAIN_BARU]` |
-| 6 | `src/scripts/setup-local-test-data.ts` | 25, 41, 57, 72, 87, 102 | **Script Pengujian** | Akun test lokal: `superadmin@pascall.id`, `kanwil.dki@pascall.id`, dll. | Sesuaikan dengan domain baru |
+| 1 | `prisma/seed.ts` | 31 | **Seed Data** | Email default superadmin: `email: 'superadmin@sapakita.id'` | Ganti ke `'superadmin@[DOMAIN_BARU]'` |
+| 2 | `prisma/seed.ts` | 39 | **Seed Log** | Log console: `Superadmin ready: superadmin@sapakita.id` | Ganti ke `superadmin@[DOMAIN_BARU]` |
+| 3 | `src/modules/branch/branch.dto.ts` | 41 | **Kode (Fallback Default)** | `const defaultEmail = \`kepala.${cleanSlug \|\| 'upt'}@sapakita.id\`;` | **KRUSIAL**: Ganti `@sapakita.id` dengan domain baru atau `process.env.DEFAULT_EMAIL_DOMAIN` |
+| 4 | `src/docs/openapi.yaml` | 691, 1249, 1298, 1304, 1405 | **Dokumentasi API** | Contoh email pengguna: `user@sapakita.id`, `supervisor@sapakita.id`, dll. | Ganti seluruh contoh email menjadi `@[DOMAIN_BARU]` |
+| 5 | `src/docs/openapi.yaml` | 1656, 1670, 2016 | **Dokumentasi API** | Contoh URL MinIO & webhook: `https://storage.sapakita.id/...` | Ganti domain storage ke `[DOMAIN_BARU]` |
+| 6 | `src/scripts/setup-local-test-data.ts` | 25, 41, 57, 72, 87, 102 | **Script Pengujian** | Akun test lokal: `superadmin@sapakita.id`, `kanwil.dki@sapakita.id`, dll. | Sesuaikan dengan domain baru |
 | 7 | `src/scripts/test-new-endpoints.ts` | 38, 48, 58 | **Script Pengujian** | Kredensial uji endpoint baru | Sesuaikan dengan domain baru |
 | 8 | `src/scripts/test-revisi-be.ts` | 40, 50, 60, 70, 80 | **Script Pengujian** | Kredensial uji role revisi | Sesuaikan dengan domain baru |
 | 9 | `src/scripts/test-stream-proof.ts` | 35 | **Script Pengujian** | Kredensial uji streaming audio rekaman | Sesuaikan dengan domain baru |
@@ -263,7 +263,7 @@ Berikut adalah hasil penelusuran menyeluruh (grep) pada seluruh file FE dan BE.
 1. **Kegagalan Login (Authentication Failure):**
    - Di BE (`src/modules/auth/auth.service.ts`), login dilakukan dengan pencarian tepat:
      `prisma.user.findUnique({ where: { email } })`.
-   - Jika pengguna memasukkan email baru (misal `admin.jabar@[DOMAIN_BARU]`), sedangkan di database record masih tersimpan sebagai `admin.jabar@pascall.id`, maka database akan mengembalikan `null` dan login akan ditolak (`401 Invalid credentials`).
+   - Jika pengguna memasukkan email baru (misal `admin.jabar@[DOMAIN_BARU]`), sedangkan di database record masih tersimpan sebagai `admin.jabar@sapakita.id`, maka database akan mengembalikan `null` dan login akan ditolak (`401 Invalid credentials`).
 2. **Kebutuhan Migrasi Data:**
    - **WAJIB DILAKUKAN MIGRASI DATA**. Data email di database PostgreSQL harus diperbarui sebelum atau bersamaan dengan peluncuran perubahan domain di sisi FE/BE.
 
@@ -273,24 +273,24 @@ Jalankan query migrasi berikut pada database PostgreSQL:
 -- 1. Backup atau cek akun yang terdampak
 SELECT id, email, role, "fullName" 
 FROM "User" 
-WHERE email LIKE '%@pascall.id';
+WHERE email LIKE '%@sapakita.id';
 
 -- 2. Lakukan update penggantian domain secara atomik
 BEGIN;
 
 UPDATE "User"
-SET email = REPLACE(email, '@pascall.id', '@[DOMAIN_BARU]')
-WHERE email LIKE '%@pascall.id';
+SET email = REPLACE(email, '@sapakita.id', '@[DOMAIN_BARU]')
+WHERE email LIKE '%@sapakita.id';
 
 -- Cek jika ada tabel relasi lain yang mencatat email (misal log audit atau contact person)
 UPDATE "Branch"
-SET "contactEmail" = REPLACE("contactEmail", '@pascall.id', '@[DOMAIN_BARU]')
-WHERE "contactEmail" LIKE '%@pascall.id';
+SET "contactEmail" = REPLACE("contactEmail", '@sapakita.id', '@[DOMAIN_BARU]')
+WHERE "contactEmail" LIKE '%@sapakita.id';
 
 COMMIT;
 
 -- 3. Verifikasi hasil pembaruan
-SELECT COUNT(*) FROM "User" WHERE email LIKE '%@pascall.id'; -- Harus 0
+SELECT COUNT(*) FROM "User" WHERE email LIKE '%@sapakita.id'; -- Harus 0
 ```
 
 ---
@@ -308,11 +308,11 @@ Tim telah mengaudit seluruh skema validasi DTO di Backend:
    ```typescript
    email: z.string().email('Format email tidak valid')
    ```
-   Backend **tidak pernah mengunci** domain harus `@pascall.id`. Email dengan domain apapun (seperti `@sadewa.id` atau `@[DOMAIN_BARU]`) akan lolos validasi sintaks Zod.
+   Backend **tidak pernah mengunci** domain harus `@sapakita.id`. Email dengan domain apapun (seperti `@sapakita.id` atau `@[DOMAIN_BARU]`) akan lolos validasi sintaks Zod.
 2. **Pengecualian Hardcoded di BE:**
-   Satu-satunya kode BE yang mengunci nama domain ada di file [src/modules/branch/branch.dto.ts:41](file:///d:/PROJECT%20TIM/PasCall-BackEnd/src/modules/branch/branch.dto.ts#L41):
+   Satu-satunya kode BE yang mengunci nama domain ada di file [src/modules/branch/branch.dto.ts:41](file:///d:/PROJECT%20TIM/SapaKita-BackEnd/src/modules/branch/branch.dto.ts#L41):
    ```typescript
-   const defaultEmail = `kepala.${cleanSlug || 'upt'}@pascall.id`;
+   const defaultEmail = `kepala.${cleanSlug || 'upt'}@sapakita.id`;
    ```
    Jika pembuat UPT baru tidak mengisi email kepala UPT secara manual, BE akan men-generate default email menggunakan domain lama. Ini **harus diganti** oleh tim BE.
 
@@ -322,14 +322,14 @@ Tim telah mengaudit seluruh skema validasi DTO di Backend:
 
 Frontend memiliki beberapa generator email otomatis yang berjalan secara reaktif saat admin mengetik nama cabang, posisi, atau wilayah:
 1. **Generator Akun Cabang (`src/pages/Branches/Create.jsx` & `src/pages/kanwil/branches/Create.jsx`):**
-   - Memakai konstanta: `export const ADMIN_EMAIL_DOMAIN = 'pascall.id';`
+   - Memakai konstanta: `export const ADMIN_EMAIL_DOMAIN = 'sapakita.id';`
    - Formula: `kepala.<slug-cabang>@${ADMIN_EMAIL_DOMAIN}`
 2. **Generator Pengguna Petugas Cabang (`src/pages/branch/users/Create.jsx`):**
-   - Formula: `${rolePrefix}.${cleanName}.${cleanBranch}@pascall.id`
-   - Contoh: `spv.budi.lapas-cipinang@pascall.id` atau `kantin.lapas-cipinang@pascall.id`
+   - Formula: `${rolePrefix}.${cleanName}.${cleanBranch}@sapakita.id`
+   - Contoh: `spv.budi.lapas-cipinang@sapakita.id` atau `kantin.lapas-cipinang@sapakita.id`
 3. **Generator Admin Kanwil (`src/pages/kanwil/Create.jsx`):**
-   - Formula: `admin.${slugKanwil}@pascall.id`
-   - Contoh: `admin.jabar@pascall.id`
+   - Formula: `admin.${slugKanwil}@sapakita.id`
+   - Contoh: `admin.jabar@sapakita.id`
 
 **Rekomendasi Implementasi FE (Setelah Dokumen Ini Disetujui):**
 - Pindahkan konfigurasi domain ke file `.env`:
@@ -340,7 +340,7 @@ Frontend memiliki beberapa generator email otomatis yang berjalan secara reaktif
 
 ## 4. LANGKAH TINDAK LANJUT REKOMENDASI (ACTION PLAN)
 
-Untuk tim Backend (PasCall-BackEnd):
+Untuk tim Backend (SapaKita-BackEnd):
 1. **Prioritas 1 (Analitik & Reporting):** Buat endpoint `GET /api/calls/channel-summary` agar 3 card ringkasan (Web vs GSM) di Superadmin, Kanwil, dan Kepala UPT dapat menampilkan data riil dari seluruh database hasil filter, bukan hanya 20 data per halaman.
 2. **Prioritas 2 (Fix Payload & Multi-tenant):**
    - Di `recording.controller.ts`: sertakan `targetPhone: rec.call?.targetPhone` langsung di root object response.

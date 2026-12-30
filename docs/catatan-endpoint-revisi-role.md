@@ -1,4 +1,4 @@
-﻿# Catatan Endpoint & Rekomendasi Backend — Revisi Per Role (PasCall)
+﻿# Catatan Endpoint & Rekomendasi Backend — Revisi Per Role (SapaKita)
 
 Dokumen ini mencatat integrasi frontend ke backend, usulan endpoint baru/penyesuaian, status di BE saat ini, serta rekomendasi penegakan aturan bisnis di sisi Backend (API).
 

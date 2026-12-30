@@ -1,5 +1,5 @@
 /**
- * Notification Service — PasCall Web Application
+ * Notification Service — SapaKita Web Application
  * ===============================================
  * Mengelola notifikasi pengguna langsung dari Backend REST API:
  * - GET   /api/notifications               (Daftar notifikasi & unreadCount)

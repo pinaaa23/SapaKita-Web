@@ -209,7 +209,7 @@ export default function AppReleasesPage() {
       isOpen: true,
       type: 'danger',
       title: 'Hapus Rilis Aplikasi?',
-      message: `Apakah Anda yakin ingin menghapus rilis Sadewa Mobile v${versionName}?`,
+      message: `Apakah Anda yakin ingin menghapus rilis SapaKita Mobile v${versionName}?`,
       detail: 'Berkas fisik APK di server dan seluruh barcode unduhan yang terhubung dengan versi ini akan dihapus permanen.',
       confirmText: 'Ya, Hapus Rilis',
       onConfirm: async () => {
@@ -354,10 +354,10 @@ export default function AppReleasesPage() {
               <Smartphone className="w-3.5 h-3.5" /> Distribusi Aplikasi Resmi
             </div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">
-              Manajemen Rilis & Barcode APK Mobile Sadewa
+              Manajemen Rilis & Barcode APK Mobile SapaKita
             </h1>
             <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
-              Unggah file APK Sadewa Mobile, kelola versi yang aktif, dan buat barcode unduhan eksklusif berbatas waktu (7 hari) yang siap dibagikan kepada petugas maupun warga binaan.
+              Unggah file APK SapaKita Mobile, kelola versi yang aktif, dan buat barcode unduhan eksklusif berbatas waktu (7 hari) yang siap dibagikan kepada petugas maupun warga binaan.
             </p>
           </div>
 
@@ -401,7 +401,7 @@ export default function AppReleasesPage() {
                 </span>
               </div>
               <h2 className="text-xl font-bold text-slate-900">
-                Sadewa Mobile v{activeRelease.versionName} <span className="text-sm font-normal text-slate-500">(Build {activeRelease.versionCode})</span>
+                SapaKita Mobile v{activeRelease.versionName} <span className="text-sm font-normal text-slate-500">(Build {activeRelease.versionCode})</span>
               </h2>
               <p className="text-sm text-slate-600 font-mono">
                 {activeRelease.fileName} • {formatBytes(activeRelease.fileSize)}
@@ -765,7 +765,7 @@ export default function AppReleasesPage() {
               </div>
               <div>
                 <h3 className="font-bold text-slate-900 text-lg">Unggah Berkas APK Baru</h3>
-                <p className="text-xs text-slate-500">Rilis versi aplikasi mobile Sadewa untuk Android</p>
+                <p className="text-xs text-slate-500">Rilis versi aplikasi mobile SapaKita untuk Android</p>
               </div>
             </div>
 
@@ -942,7 +942,7 @@ export default function AppReleasesPage() {
                 >
                   {releases.map((r) => (
                     <option key={r.id} value={r.id}>
-                      Sadewa Mobile v{r.versionName} {r.isActive ? '(Aktif)' : ''}
+                      SapaKita Mobile v{r.versionName} {r.isActive ? '(Aktif)' : ''}
                     </option>
                   ))}
                 </select>
@@ -1028,7 +1028,7 @@ export default function AppReleasesPage() {
             </button>
 
             <div className="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-2">
-              Sadewa Mobile APK
+              SapaKita Mobile APK
             </div>
             <h3 className="font-bold text-slate-900 text-lg">
               {activeQrData.label || 'Barcode Unduhan Aplikasi'}
@@ -1041,7 +1041,7 @@ export default function AppReleasesPage() {
             <div className="my-5 p-4 bg-slate-50 border border-slate-200 rounded-2xl inline-block shadow-inner">
               <img
                 src={activeQrData.qrCodeDataUrl}
-                alt="QR Code Download Sadewa"
+                alt="QR Code Download SapaKita"
                 className="w-56 h-56 rounded-xl block mx-auto shadow-sm bg-white p-2"
               />
             </div>
@@ -1075,7 +1075,7 @@ export default function AppReleasesPage() {
             <div className="space-y-2">
               <a
                 href={activeQrData.qrCodeDataUrl}
-                download={`Sadewa-QR-${activeQrData.label || 'Unduhan'}.png`}
+                download={`SapaKita-QR-${activeQrData.label || 'Unduhan'}.png`}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-md shadow-blue-600/30 transition-all hover:scale-[1.01]"
               >
                 <Download className="w-4 h-4" /> Download Gambar QR (PNG)

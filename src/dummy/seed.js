@@ -1,5 +1,5 @@
 /**
- * Data Dasar / Seed untuk Mode Demo PasCall
+ * Data Dasar / Seed untuk Mode Demo SapaKita
  * Menggunakan tanggal relatif terhadap waktu sekarang (Date.now())
  * Dataset dikosongkan untuk testing dari nol.
  */

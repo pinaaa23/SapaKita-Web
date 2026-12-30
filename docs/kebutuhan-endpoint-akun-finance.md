@@ -10,7 +10,7 @@ Dokumen ini disusun untuk memberikan gambaran lengkap mengenai:
 
 ## 1. Daftar Endpoint yang SUDAH ADA di Modul Finance (`/api/finance/*`)
 
-Berdasarkan pemeriksaan langsung pada router backend (`PasCall-BackEnd/src/modules/finance/finance.routes.ts`), saat ini terdapat **17 endpoint operasional bisnis** di bawah path `/api/finance/`:
+Berdasarkan pemeriksaan langsung pada router backend (`SapaKita-BackEnd/src/modules/finance/finance.routes.ts`), saat ini terdapat **17 endpoint operasional bisnis** di bawah path `/api/finance/`:
 
 | No | Method | Endpoint Path | Role yang Diizinkan | Deskripsi / Fungsi |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ Kami juga telah menguji modul pengguna umum (`/api/users`) untuk melihat apakah 
 Tim BE disarankan mengadopsi salah satu dari dua opsi berikut:
 
 ### OPSI A: Tambah Grup Endpoint Dedikasi di Modul Finance (SANGAT DIREKOMENDASIKAN)
-Tambahkan rute berikut ke dalam `PasCall-BackEnd/src/modules/finance/finance.routes.ts`:
+Tambahkan rute berikut ke dalam `SapaKita-BackEnd/src/modules/finance/finance.routes.ts`:
 
 #### 1. `GET /api/finance/admins`
 * **Deskripsi**: Mengambil daftar seluruh akun tim Finance pusat.
@@ -89,7 +89,7 @@ Tambahkan rute berikut ke dalam `PasCall-BackEnd/src/modules/finance/finance.rou
     {
       "id": "88ba2074-df28-4ed2-a032-4a2c87c36f88",
       "name": "Dewi Lestari (Finance)",
-      "email": "finance@sadewa.id",
+      "email": "finance@sapakita.id",
       "phone": "081298765432",
       "role": "FINANCE",
       "branchId": null,
@@ -109,7 +109,7 @@ Tambahkan rute berikut ke dalam `PasCall-BackEnd/src/modules/finance/finance.rou
 ```json
 {
   "name": "Siti Rahmawati",
-  "email": "finance.siti@sadewa.id",
+  "email": "finance.siti@sapakita.id",
   "phone": "081234567890",
   "password": "passwordAman123",
   "status": "Aktif"
@@ -123,7 +123,7 @@ Tambahkan rute berikut ke dalam `PasCall-BackEnd/src/modules/finance/finance.rou
   "data": {
     "id": "c1f7a28e-39df-4a61-9c12-38d1726a8219",
     "name": "Siti Rahmawati",
-    "email": "finance.siti@sadewa.id",
+    "email": "finance.siti@sapakita.id",
     "phone": "081234567890",
     "role": "FINANCE",
     "branchId": null,
@@ -173,7 +173,7 @@ Tambahkan rute berikut ke dalam `PasCall-BackEnd/src/modules/finance/finance.rou
   "message": "Password akun Finance berhasil diperbarui",
   "data": {
     "id": "c1f7a28e-39df-4a61-9c12-38d1726a8219",
-    "email": "finance.siti@sadewa.id",
+    "email": "finance.siti@sapakita.id",
     "name": "Siti Rahmawati"
   }
 }
@@ -197,9 +197,9 @@ Jika tim BE memilih untuk menyatukan seluruh pengelolaan akun di bawah `/api/use
 
 ## 5. Status Integrasi di Frontend (FE) - TERHUBUNG ✅
 
-Sisi Frontend Sadewa sudah **100% terhubung secara langsung** ke endpoint backend:
-* **Halaman**: `PasCall/src/pages/finance/FinanceAccounts.jsx` (Akses URL: `/finance-accounts` khusus Superadmin).
-* **Service**: `PasCall/src/services/financeAccountService.js`.
+Sisi Frontend SapaKita sudah **100% terhubung secara langsung** ke endpoint backend:
+* **Halaman**: `SapaKita/src/pages/finance/FinanceAccounts.jsx` (Akses URL: `/finance-accounts` khusus Superadmin).
+* **Service**: `SapaKita/src/services/financeAccountService.js`.
 * **Status Koneksi Endpoint**:
   1. `GET /api/finance/admins`: ✅ **Terhubung langsung** (mendukung query filter `search` & `status`).
   2. `POST /api/finance/admins`: ✅ **Terhubung langsung** (payload `{ name, email, phone, password, status, isActive }`).

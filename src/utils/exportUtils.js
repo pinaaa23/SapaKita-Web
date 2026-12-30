@@ -8,13 +8,13 @@ import autoTable from 'jspdf-autotable';
  */
 export const exportToExcel = (
   inputData,
-  filename = 'export_sadewa.xlsx',
+  filename = 'export_sapakita.xlsx',
   sheetName = 'Data',
   options = {}
 ) => {
   // Support both array dataset or options object
   let data = inputData;
-  let title = options.title || 'LAPORAN DATA SADEWA';
+  let title = options.title || 'LAPORAN DATA SAPAKITA';
   let subtitle = options.subtitle || 'Sistem Layanan Komunikasi Pemasyarakatan';
   let metadata = options.metadata || {};
   let summaryMetrics = options.summaryMetrics || [];
@@ -32,7 +32,7 @@ export const exportToExcel = (
     const aoa = [];
 
     // --- Header Banner ---
-    aoa.push(['SADEWA INDONESIA']);
+    aoa.push(['SAPAKITA INDONESIA']);
     aoa.push([title.toUpperCase()]);
     aoa.push([subtitle]);
     aoa.push([]); // blank separator
@@ -112,9 +112,9 @@ export const exportToExcel = (
  * Utility to export datasets to a professional, read-only PDF (.pdf) with official Kop & styling.
  */
 export const exportToPDF = ({
-  title = 'LAPORAN DATA SADEWA',
+  title = 'LAPORAN DATA SAPAKITA',
   subtitle = 'Sistem Manajemen Layanan Komunikasi Pemasyarakatan',
-  filename = 'laporan_sadewa.pdf',
+  filename = 'laporan_sapakita.pdf',
   headers = [],
   rows = [],
   tables = [], // Mendukung multi-tabel: [{ title, subtitle, headers, rows }]
@@ -148,7 +148,7 @@ export const exportToPDF = ({
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     doc.setTextColor(30, 58, 138);
-    doc.text('SADEWA INDONESIA', margin, currentY + 4);
+    doc.text('SAPAKITA INDONESIA', margin, currentY + 4);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
@@ -251,7 +251,7 @@ export const exportToPDF = ({
       doc.setFontSize(7);
       doc.setTextColor(148, 163, 184); // slate-400
       doc.text(
-        'Sadewa - Sistem Layanan Panggilan Pemasyarakatan | Dokumen Resmi Bersifat Rahasia',
+        'SapaKita - Sistem Layanan Panggilan Pemasyarakatan | Dokumen Resmi Bersifat Rahasia',
         margin,
         pageHeight - 7
       );
@@ -354,7 +354,7 @@ export const exportToPDF = ({
       });
     }
 
-    const cleanBase = (filename || 'laporan_pascall.pdf')
+    const cleanBase = (filename || 'laporan_sapakita.pdf')
       .replace(/[/\\?%*:|"<>]/g, '_')
       .replace(/\s+/g, '_')
       .trim();
@@ -430,7 +430,7 @@ export const downloadTranscriptPDF = ({
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
     doc.setTextColor(30, 58, 138);
-    doc.text('SADEWA - TRANSKRIP RESMI REKAMAN PANGGILAN', margin, currentY + 4);
+    doc.text('SAPAKITA - TRANSKRIP RESMI REKAMAN PANGGILAN', margin, currentY + 4);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
@@ -582,7 +582,7 @@ export const downloadTranscriptPDF = ({
         doc.setFontSize(7);
         doc.setTextColor(148, 163, 184);
         doc.text(
-          `Sadewa Monitor Layanan - Dicetak oleh: ${printedBy} | ${new Date().toLocaleDateString('id-ID')}`,
+          `SapaKita Monitor Layanan - Dicetak oleh: ${printedBy} | ${new Date().toLocaleDateString('id-ID')}`,
           margin,
           pageHeight - 7
         );
@@ -685,7 +685,7 @@ export const downloadAudioFile = async (audioUrl, filename = 'rekaman_panggilan.
 /**
  * Legacy CSV export fallback
  */
-export const exportToCSV = (data, filename = 'export_sadewa.csv') => {
+export const exportToCSV = (data, filename = 'export_sapakita.csv') => {
   if (!data || !data.length) {
     alert('Tidak ada data untuk diexport.');
     return false;
@@ -720,8 +720,8 @@ export const exportToCSV = (data, filename = 'export_sadewa.csv') => {
 
 /**
  * Utility to export an Official, Commercial Invoice PDF (Faktur Tagihan Layanan Komunikasi)
- * Layout matches Digital Wartel Sadewa official invoice standard:
- * - Header: DIGITAL WARTEL SADEWA (Sahabat Digital & E-Warung Telekomunikasi)
+ * Layout matches Digital Wartel SapaKita official invoice standard:
+ * - Header: DIGITAL WARTEL SAPAKITA (Sahabat Digital & E-Warung Telekomunikasi)
  * - Official status badge top right (TIDAK ADA TAGIHAN / LUNAS / MENUNGGU SETORAN)
  * - 2-column clean metadata (Informasi Tagihan & Ditagihkan Kepada)
  * - 4-column service bill table (NO, DESKRIPSI, TOTAL DURASI, JUMLAH TAGIHAN)
@@ -762,11 +762,11 @@ export const exportInvoicePDF = ({
     const margin = 15;
     let currentY = 16;
 
-    // --- 1. KOP HEADER RESMI SADEWA ---
+    // --- 1. KOP HEADER RESMI SAPAKITA ---
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     doc.setTextColor(15, 23, 42); // slate-900
-    doc.text('DIGITAL WARTEL SADEWA', margin, currentY + 4);
+    doc.text('DIGITAL WARTEL SAPAKITA', margin, currentY + 4);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
@@ -921,7 +921,7 @@ export const exportInvoicePDF = ({
     const tableRows = [
       [
         '1',
-        `Tagihan Pemakaian Layanan Komunikasi Pascabayar Digital Wartel Sadewa\nPenyediaan infrastruktur jaringan telepon & video call WBP periode ${period || '-'} sesuai kontrak kerja sama`,
+        `Tagihan Pemakaian Layanan Komunikasi Pascabayar Digital Wartel SapaKita\nPenyediaan infrastruktur jaringan telepon & video call WBP periode ${period || '-'} sesuai kontrak kerja sama`,
         `${Number(totalMinutes || 0).toLocaleString('id-ID')} Menit\n(${Number(totalSeconds || 0).toLocaleString('id-ID')} Detik)`,
         `Rp ${Number(vendorDepositAmount || 0).toLocaleString('id-ID')}`
       ]
@@ -1062,7 +1062,7 @@ export const exportInvoicePDF = ({
     currentY += boxH + 8;
 
     // --- 6. CATATAN KETENTUAN (DISCLAIMER RESMI TANPA TANDA TANGAN) ---
-    const disclaimer = 'Catatan Ketentuan: Dokumen invoice tagihan ini diterbitkan secara otomatis oleh sistem Digital Wartel Sadewa dan sah tanpa memerlukan tanda tangan basah sebagai instruksi pembayaran resmi kewajiban setoran ke rekening penampung vendor. Silakan lakukan pembayaran ke rekening resmi di atas dan unggah bukti transfer melalui menu Tagihan Bulanan.';
+    const disclaimer = 'Catatan Ketentuan: Dokumen invoice tagihan ini diterbitkan secara otomatis oleh sistem Digital Wartel SapaKita dan sah tanpa memerlukan tanda tangan basah sebagai instruksi pembayaran resmi kewajiban setoran ke rekening penampung vendor. Silakan lakukan pembayaran ke rekening resmi di atas dan unggah bukti transfer melalui menu Tagihan Bulanan.';
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
@@ -1078,11 +1078,11 @@ export const exportInvoicePDF = ({
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184); // slate-400
-    doc.text(`Dokumen Tagihan Resmi Digital Wartel Sadewa \u2014 ${invoiceNumber || 'INV-TAGIHAN'}`, margin, pageHeight - 7);
+    doc.text(`Dokumen Tagihan Resmi Digital Wartel SapaKita \u2014 ${invoiceNumber || 'INV-TAGIHAN'}`, margin, pageHeight - 7);
     doc.text('Page 1 of 1', pageWidth - margin, pageHeight - 7, { align: 'right' });
 
     // Save File & Pratinjau
-    const cleanFilename = filename || `Invoice_${invoiceNumber || 'Sadewa'}.pdf`;
+    const cleanFilename = filename || `Invoice_${invoiceNumber || 'SapaKita'}.pdf`;
     doc.save(cleanFilename);
 
     if (openPreview && typeof window !== 'undefined') {

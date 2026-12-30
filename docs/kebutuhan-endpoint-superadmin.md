@@ -1,6 +1,6 @@
-# Kebutuhan Endpoint API Back End - Web Superadmin (PasCall)
+# Kebutuhan Endpoint API Back End - Web Superadmin (SapaKita)
 
-Dokumen ini merangkum seluruh hasil *cross-check* dan kebutuhan endpoint backend (BE) untuk modul antarmuka **Super Administrator (Superadmin)** pada aplikasi PasCall. Dokumen ini disusun berdasarkan penelusuran seluruh halaman aktif pada `src/pages/`, komponen `src/components/`, layanan `src/services/`, konfigurasi hak akses `src/config/menuConfig.js`, serta rute aplikasi `src/App.jsx`.
+Dokumen ini merangkum seluruh hasil *cross-check* dan kebutuhan endpoint backend (BE) untuk modul antarmuka **Super Administrator (Superadmin)** pada aplikasi SapaKita. Dokumen ini disusun berdasarkan penelusuran seluruh halaman aktif pada `src/pages/`, komponen `src/components/`, layanan `src/services/`, konfigurasi hak akses `src/config/menuConfig.js`, serta rute aplikasi `src/App.jsx`.
 
 ---
 
