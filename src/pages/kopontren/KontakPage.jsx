@@ -136,7 +136,7 @@ export default function KontakPage() {
           name: f.name,
           relation: f.relationship || f.relation || 'Keluarga',
           phone: f.phone,
-          hasWhatsapp: String(f.phone || '').startsWith('08') || String(f.phone || '').startsWith('+62'),
+          hasWhatsapp: f.hasWhatsapp,
           status: 'Approved',
           date: 'Tersedia',
         }));
@@ -153,7 +153,7 @@ export default function KontakPage() {
             name: f.name,
             relation: f.relationship || f.relation || 'Keluarga',
             phone: f.phone,
-            hasWhatsapp: true,
+            hasWhatsapp: f.hasWhatsapp,
             status: 'Approved',
             date: 'Tersedia',
           }))
@@ -211,14 +211,21 @@ export default function KontakPage() {
     setFormError('');
 
     try {
-      await createContact({
+      const res = await createContact({
         inmateId: selectedInmate.id,
         name: formData.name.trim(),
         relationship: formData.relationship,
         phone: formData.phone.trim(),
       });
 
-      setSuccessToast(`Kontak ${formData.name} berhasil didaftarkan!`);
+      const wa = res?.data?.hasWhatsapp;
+      const jalur =
+        wa === true
+          ? 'Nomor punya WhatsApp, panggilan lewat web.'
+          : wa === false
+            ? 'Nomor tidak punya WhatsApp, panggilan lewat telepon biasa.'
+            : 'Status WhatsApp belum bisa dicek, akan dicek lagi saat panggilan pertama.';
+      setSuccessToast(`Kontak ${formData.name} berhasil didaftarkan. ${jalur}`);
       setTimeout(() => setSuccessToast(''), 4000);
       setIsModalOpen(false);
       fetchContactsForInmate(selectedInmate);
@@ -687,6 +694,10 @@ export default function KontakPage() {
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 <Video className="w-3.5 h-3.5 text-emerald-600" />
                                 <span>WhatsApp (VC & Audio)</span>
+                              </span>
+                            ) : c.hasWhatsapp == null ? (
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-50 text-slate-600 border border-slate-200">
+                                Belum dicek
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-[#0D7A73] border border-teal-200">

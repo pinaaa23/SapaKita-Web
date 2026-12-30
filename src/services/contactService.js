@@ -1,14 +1,14 @@
 import { apiFetch, logout } from './api';
+import { isDummyMode } from '../dummy';
 
 // Endpoint path disimpan dalam konstanta agar mudah disesuaikan
 export const CONTACTS_ENDPOINT = '/api/contacts';
 const CONTACTS_STORAGE_KEY = 'sapakita_contacts_local_v1';
 const SANTRI_STORAGE_KEY = 'sapakita_santri_local_v1';
 
+// Penyimpanan lokal hanya untuk mode demo. Di mode nyata, server mati harus tampil sebagai gagal.
 const isOfflineError = (error) =>
-  Boolean(
-    error?.isNetworkError || error?.status === 0
-  );
+  isDummyMode() && Boolean(error?.isNetworkError || error?.status === 0);
 
 const readLocalContacts = () => {
   try {
