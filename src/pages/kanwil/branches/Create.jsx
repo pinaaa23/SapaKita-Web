@@ -23,7 +23,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
-import { createYayasanBranch } from '../../../services/YayasanService';
+import { createYayasanBranch } from '../../../services/yayasanService';
 
 export const ADMIN_EMAIL_DOMAIN = 'sapakita.id';
 

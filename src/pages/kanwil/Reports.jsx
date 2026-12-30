@@ -27,7 +27,7 @@ import {
   ResponsiveContainer 
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
-import { getYayasanReportSummary } from '../../services/YayasanService';
+import { getYayasanReportSummary } from '../../services/yayasanService';
 import { exportToExcel } from '../../utils/exportUtils';
 
 export default function YayasanReports() {
@@ -249,7 +249,7 @@ export default function YayasanReports() {
             </p>
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className="inline-flex items-center text-[11px] font-bold text-emerald-600">
-                <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> +{reportData.revenueGrowth || 14.2}%
+                <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> {reportData.revenueGrowth || 0}%
               </span>
               <span className="text-[11px] text-slate-400">vs periode lalu</span>
             </div>
@@ -270,7 +270,7 @@ export default function YayasanReports() {
             </p>
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className="inline-flex items-center text-[11px] font-bold text-blue-600">
-                <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> +{reportData.callsGrowth || 12.5}%
+                <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> {reportData.callsGrowth || 0}%
               </span>
               <span className="text-[11px] text-slate-400">vs periode lalu</span>
             </div>
@@ -305,7 +305,7 @@ export default function YayasanReports() {
           </div>
           <div className="mt-4">
             <p className="text-2xl font-extrabold text-slate-800">
-              {isLoading ? '...' : `${reportData.successRate || 98.4}%`}
+              {isLoading ? '...' : `${reportData.successRate || 0}%`}
             </p>
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className="inline-flex items-center text-[11px] font-bold text-emerald-600">

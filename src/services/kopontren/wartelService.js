@@ -1,4 +1,4 @@
-import { apiFetch, logout } from '../api';
+import { apiFetch, logout, IS_BACKEND_CONNECTED } from '../api';
 import { isDummyMode } from '../../dummy';
 
 export const WARTEL_STORAGE_KEY = 'sapakita_kopontren_wartel_booths_v1';
@@ -20,6 +20,7 @@ export const DEFAULT_WARTEL_LIST = [
  * Mengambil daftar konfigurasi bilik kustom kasir kantin dari LocalStorage
  */
 export function getCustomBooths() {
+  if (IS_BACKEND_CONNECTED) return [];
   if (typeof window === 'undefined') return [...DEFAULT_WARTEL_LIST];
   try {
     const raw = localStorage.getItem(WARTEL_STORAGE_KEY);
@@ -97,6 +98,7 @@ export async function addCustomBooth({ nomor, nama, tipe = 'telepon', lokasi = '
       return newBooth;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[WartelService] Gagal menambahkan bilik ke backend, fallback simpan lokal:', err?.message || err);
   }
 
@@ -164,6 +166,7 @@ export async function updateCustomBooth(id, updates = {}) {
       return boothResult;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[WartelService] Gagal memperbarui bilik di backend, fallback update lokal:', err?.message || err);
   }
 
@@ -195,6 +198,7 @@ export async function deleteCustomBooth(id) {
       method: 'DELETE',
     });
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[WartelService] Gagal menghapus bilik di backend, fallback hapus lokal:', err?.message || err);
   }
 
@@ -296,6 +300,7 @@ export async function getStatusWartel() {
       logout();
       throw err;
     }
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[WartelService] Gagal memuat status wartel dari backend, menggunakan konfigurasi kustom kantin:', err?.message || err);
     const summary = hitungRingkasanWartel(configuredBooths);
     return {

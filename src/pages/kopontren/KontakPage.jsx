@@ -223,25 +223,7 @@ export default function KontakPage() {
       setIsModalOpen(false);
       fetchContactsForInmate(selectedInmate);
     } catch (err) {
-      // Jika terjadi kendala koneksi atau mock fallback, tambahkan secara lokal agar UX tidak terputus
-      if (err?.message?.includes('Failed to fetch') || err?.status === 404 || selectedInmate.isMock) {
-        const newContact = {
-          id: `contact-${Date.now()}`,
-          contactName: formData.name.trim(),
-          name: formData.name.trim(),
-          relation: formData.relationship,
-          phone: formData.phone.trim(),
-          hasWhatsapp: String(formData.phone).startsWith('08') || String(formData.phone).startsWith('62'),
-          status: 'Approved',
-          date: 'Baru saja',
-        };
-        setContacts((prev) => [newContact, ...prev]);
-        setSuccessToast(`Kontak ${formData.name} berhasil didaftarkan!`);
-        setTimeout(() => setSuccessToast(''), 4000);
-        setIsModalOpen(false);
-      } else {
-        setFormError(err.message || 'Gagal mendaftarkan kontak keluarga.');
-      }
+      setFormError(err.message || 'Gagal mendaftarkan kontak keluarga.');
     } finally {
       setIsSubmitting(false);
     }
@@ -257,9 +239,7 @@ export default function KontakPage() {
       setContactToDelete(null);
       fetchContactsForInmate(selectedInmate);
     } catch (err) {
-      // Fallback hapus lokal jika item mock
-      setContacts((prev) => prev.filter((c) => c.id !== contactToDelete.id));
-      setSuccessToast(`Kontak ${contactToDelete.contactName || contactToDelete.name} berhasil dihapus.`);
+      setSuccessToast(err.message || 'Gagal menghapus kontak.');
       setTimeout(() => setSuccessToast(''), 4000);
       setContactToDelete(null);
     } finally {

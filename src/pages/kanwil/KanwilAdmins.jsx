@@ -17,7 +17,7 @@ import {
   createYayasanAdmin, 
   resetYayasanAdminPassword,
   getAllYayasansForSuperadmin 
-} from '../../services/YayasanService';
+} from '../../services/yayasanService';
 
 export default function YayasanAdmins() {
   const [admins, setAdmins] = useState([]);

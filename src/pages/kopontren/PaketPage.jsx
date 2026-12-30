@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import KategoriTabs from '../../components/kopontren/KategoriTabs';
 import KartuPaket from '../../components/kopontren/KartuPaket';
 import ModalBeli from '../../components/kopontren/ModalBeli';
 import EmptyState from '../../components/kopontren/EmptyState';
 import { getPaketKantin } from '../../services/packageService';
-import { Package, Wallet, AlertTriangle, ArrowRight, ShieldAlert, RefreshCw } from 'lucide-react';
+import { Package, Wallet, AlertTriangle, ShieldAlert, RefreshCw } from 'lucide-react';
 import { ENABLE_COMBO_PACKAGES } from '../../data/kopontren/paket';
 import { formatRupiah } from '../../utils/formatKopontren';
 import { useBlokirTagihan } from '../../hooks/useBlokirTagihan';
@@ -13,7 +12,6 @@ import { useBlokirTagihan } from '../../hooks/useBlokirTagihan';
 export { ENABLE_COMBO_PACKAGES };
 
 export default function PaketPage() {
-  const navigate = useNavigate();
   const [kategori, setKategori] = useState('telepon');
   const [allPaket, setAllPaket] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,18 +127,10 @@ export default function PaketPage() {
                 Akses Penjualan Ditangguhkan
               </h4>
               <p className="text-xs sm:text-sm text-rose-700 mt-0.5 leading-relaxed">
-                Transaksi diblokir: tagihan periode <span className="font-bold underline">{blockedPeriod || 'bulan lalu'}</span> belum lunas dan telah melewati batas jatuh tempo (maksimal 2 hari). Selesaikan pembayaran di menu Tagihan Bulanan.
+                Transaksi diblokir: tagihan periode <span className="font-bold underline">{blockedPeriod || 'bulan lalu'}</span> belum lunas dan telah melewati batas jatuh tempo (maksimal 2 hari). Minta Supervisor pondok membayarnya di menu Tagihan Bulanan.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/kopontren/tagihan')}
-            className="w-full sm:w-auto px-4 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer whitespace-nowrap self-stretch sm:self-center shrink-0"
-          >
-            <span>Buka Tagihan Bulanan</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
       )}
 
@@ -159,18 +149,10 @@ export default function PaketPage() {
                 </span>
               </h4>
               <p className="text-xs sm:text-sm text-amber-800 mt-0.5 leading-relaxed">
-                Tagihan periode <span className="font-bold underline">{blockedPeriod}</span> belum lunas. Jatuh tempo pembayaran maksimal 2 hari. Segera transfer dan upload bukti agar penjualan tidak diblokir.
+                Tagihan periode <span className="font-bold underline">{blockedPeriod}</span> belum lunas. Jatuh tempo pembayaran maksimal 2 hari. Minta Supervisor pondok segera membayar dan mengunggah bukti agar penjualan tidak diblokir.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/kopontren/tagihan')}
-            className="w-full sm:w-auto px-4 py-2.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer whitespace-nowrap self-stretch sm:self-center shrink-0"
-          >
-            <span>Bayar Tagihan Sekarang</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
       )}
 

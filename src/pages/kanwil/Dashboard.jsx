@@ -25,7 +25,7 @@ import {
   ResponsiveContainer 
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
-import { getYayasanDashboardSummary, getYayasanBranches } from '../../services/YayasanService';
+import { getYayasanDashboardSummary, getYayasanBranches } from '../../services/yayasanService';
 import CallPerformanceComparisonChart from '../../components/CallPerformanceComparisonChart';
 
 export default function YayasanDashboard() {
@@ -154,7 +154,7 @@ export default function YayasanDashboard() {
           <div className="mt-4">
             <div className="flex items-baseline justify-between">
               <p className="text-2xl font-extrabold text-slate-800 tracking-tight">
-                {isLoading ? '...' : `${summary?.successRate || 98.4}%`}
+                {isLoading ? '...' : `${summary?.successRate || 0}%`}
               </p>
               <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-emerald-600 transition-colors" />
             </div>
@@ -188,7 +188,7 @@ export default function YayasanDashboard() {
               <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-amber-600 transition-colors" />
             </div>
             <span className="text-[11px] text-emerald-600 font-bold mt-1 inline-flex items-center">
-              <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> +{summary?.revenueGrowth || 14.2}% pertumbuhan
+              <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> {summary?.revenueGrowth || 0}% pertumbuhan
             </span>
           </div>
         </Link>

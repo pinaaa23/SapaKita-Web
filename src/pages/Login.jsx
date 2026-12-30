@@ -9,7 +9,7 @@ import {
   KeyRound,
   LogIn
 } from 'lucide-react';
-import { login as loginApi, forgotPasswordApi, clearAuthSession } from '../services/api';
+import { login as loginApi, forgotPasswordApi, clearAuthSession, IS_BACKEND_CONNECTED } from '../services/api';
 import { authenticateLocalYayasan } from '../services/kanwilService';
 import { authenticateLocalPondok } from '../services/branchService';
 import { authenticateLocalStaff } from '../services/userService';
@@ -70,20 +70,9 @@ export default function Login() {
       let submitIdentifier = identifier.trim();
 
       try {
-        try {
-          responseData = await loginApi(submitIdentifier, password);
-        } catch (initialErr) {
-          if ((initialErr?.status === 401 || initialErr?.status === 400) && password === 'admin123') {
-            try {
-              responseData = await loginApi(submitIdentifier, 'password123');
-            } catch {
-              throw initialErr;
-            }
-          } else {
-            throw initialErr;
-          }
-        }
+        responseData = await loginApi(submitIdentifier, password);
       } catch (apiErr) {
+        if (IS_BACKEND_CONNECTED) throw apiErr;
         // Backend belum tersedia: coba akun Admin Yayasan, Pimpinan Pondok, atau Staf Pondok lokal.
         if (apiErr?.isNetworkError || apiErr?.status === 0) {
           responseData =

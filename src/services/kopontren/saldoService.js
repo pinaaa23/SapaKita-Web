@@ -8,7 +8,7 @@
  * - POST /api/canteen/topups           (Pengajuan top up menit dengan upload bukti transfer)
  */
 
-import { apiFetch, getAuthUser } from '../api';
+import { apiFetch, getAuthUser, IS_BACKEND_CONNECTED } from '../api';
 import {
   PPN_RATE,
   SALDO_MINIMUM_WARNING,
@@ -127,6 +127,7 @@ export async function getSaldo() {
     notifySubscribers(numBalance);
     return numBalance;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.error('[SaldoService] Gagal mengambil saldo dari BE:', err?.message || err);
     if (cachedSaldoMenit > 0) {
       return cachedSaldoMenit;
@@ -176,6 +177,7 @@ export async function getRiwayatTopUp(params = {}) {
       user: item.user || null,
     }));
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.error('[SaldoService] Gagal mengambil riwayat top up:', err?.message || err);
     return [];
   }
@@ -233,7 +235,7 @@ export async function prosesTopUp({ nominal, minutes, bankTarget = 'BCA - Kasir 
     };
   } catch (err) {
     console.error('[SaldoService] Gagal mengirim pengajuan top up:', err);
-    if (import.meta.env.DEV) {
+    if (import.meta.env.DEV && !IS_BACKEND_CONNECTED) {
       const newTopup = {
         id: `TOPUP-${Date.now()}`,
         nominal: Number(nominal),

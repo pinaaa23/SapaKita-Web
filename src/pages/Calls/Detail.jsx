@@ -83,9 +83,14 @@ const Detail = () => {
   }, [isPlaying, currentTime, durationSeconds, call]);
 
   const handleDownloadAudio = () => {
+    if (!call?.recordingUrl) {
+      setToastMsg('Rekaman belum tersedia untuk diunduh.');
+      setTimeout(() => setToastMsg(''), 4000);
+      return;
+    }
     const name = (call?.inmateName || 'Panggilan').replace(/[^a-zA-Z0-9_-]/g, '_');
     const filename = `Rekaman_${name}_${call?.id || Date.now()}.mp3`;
-    downloadAudioFile(call?.recordingUrl || 'https://cdn.freesound.org/previews/612/612042_5674468-lq.mp3', filename);
+    downloadAudioFile(call.recordingUrl, filename);
   };
 
   const handleDownloadTranscript = () => {

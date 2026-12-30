@@ -1,4 +1,4 @@
-import { apiFetch, logout, getAuthUser } from './api';
+import { apiFetch, logout, getAuthUser, IS_BACKEND_CONNECTED } from './api';
 import { isDummyMode } from '../dummy';
 
 export const PACKAGES_ENDPOINT = '/api/packages';
@@ -220,7 +220,7 @@ export const getPackages = async ({
       beList = res.data;
     }
 
-    if (beList.length === 0 && !allowEmpty) {
+    if (beList.length === 0 && !allowEmpty && !IS_BACKEND_CONNECTED) {
       // Fallback ke stored packages jika BE belum ada data
       beList = getStoredPackages();
     }
@@ -242,6 +242,7 @@ export const getPackages = async ({
       logout();
       throw error;
     }
+    if (IS_BACKEND_CONNECTED) throw error;
     if (allowEmpty) {
       return [];
     }

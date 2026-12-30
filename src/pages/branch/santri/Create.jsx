@@ -49,6 +49,7 @@ const SantriCreate = () => {
   });
 
   useEffect(() => {
+    if (!isSuperadmin) return;
     const fetchBranchesList = async () => {
       try {
         const data = await getBranches({ limit: 100 });

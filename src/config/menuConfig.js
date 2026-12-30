@@ -11,8 +11,7 @@ import {
   Wallet,
   Landmark,
   Receipt,
-  CircleDollarSign,
-  Video
+  CircleDollarSign
 } from 'lucide-react';
 
 /**
@@ -160,12 +159,11 @@ export const getMenuItemsByRole = (role) => {
     ];
   }
 
-  // Menu untuk Pimpinan Kampus (Dashboard, Data Santri, Monitoring CCTV, Rekaman Panggilan, Kelola Pengguna, Transaksi, Laporan)
+  // Menu untuk Pimpinan Kampus (Dashboard, Data Santri, Rekaman Panggilan, Kelola Pengguna, Transaksi, Laporan)
   if (normRole === ROLES.KEPALA_UPT) {
     return [
       { name: 'Dashboard', icon: LayoutDashboard, path: '/branch/dashboard' },
       { name: 'Data Santri', icon: Users, path: '/branch/santri' },
-      { name: 'Monitoring CCTV', icon: Video, path: '/branch/cctv' },
       { name: 'Rekaman Panggilan', icon: PhoneCall, path: '/branch/recordings' },
       { name: 'Kelola Pengguna', icon: UserCog, path: '/branch/users' },
       { name: 'Transaksi', icon: CreditCard, path: '/branch/transactions' },
@@ -173,12 +171,11 @@ export const getMenuItemsByRole = (role) => {
     ];
   }
 
-  // Menu untuk Supervisor (Dashboard, Data Santri, Monitoring CCTV, Kelola Paket, Transaksi, Tagihan Bulanan, Laporan)
+  // Menu untuk Supervisor (Dashboard, Data Santri, Kelola Paket, Transaksi, Tagihan Bulanan, Laporan)
   if (normRole === ROLES.SUPERVISOR) {
     return [
       { name: 'Dashboard', icon: LayoutDashboard, path: '/branch/dashboard' },
       { name: 'Data Santri', icon: Users, path: '/branch/santri' },
-      { name: 'Monitoring CCTV', icon: Video, path: '/branch/cctv' },
       { name: 'Kelola Paket', icon: Package, path: '/branch/packages' },
       { name: 'Transaksi', icon: CreditCard, path: '/branch/transactions' },
       { name: 'Tagihan Bulanan', icon: Receipt, path: '/branch/billing' },

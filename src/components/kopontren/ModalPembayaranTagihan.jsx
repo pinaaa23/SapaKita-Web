@@ -19,7 +19,7 @@ import {
 import { formatRupiah } from '../../utils/formatKopontren';
 import { submitTagihanPayment } from '../../services/kopontren/tagihanService';
 import { getFinancePaymentSettings } from '../../services/financeService';
-import { API_BASE_URL } from '../../services/api';
+import { API_BASE_URL, IS_BACKEND_CONNECTED } from '../../services/api';
 
 function resolveImageUrl(url) {
   if (!url) return '';
@@ -70,7 +70,7 @@ export default function ModalPembayaranTagihan({
           setMetodePembayaran('QRIS');
         }
       }
-    });
+    }).catch((err) => isMounted && setSubmitError(`Rekening tujuan gagal dimuat: ${err.message}`));
     return () => { isMounted = false; };
   }, []);
 
@@ -144,6 +144,11 @@ export default function ModalPembayaranTagihan({
       return;
     }
 
+    if (!financeSetting) {
+      setSubmitError('Rekening tujuan belum termuat. Tutup lalu buka lagi jendela ini.');
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError('');
 
@@ -164,7 +169,7 @@ export default function ModalPembayaranTagihan({
       });
 
       // Sinkronkan bukti transfer yang diunggah kantin ke data Finance lokal
-      if (proofFile && proofFile.type?.startsWith('image/')) {
+      if (!IS_BACKEND_CONNECTED && proofFile && proofFile.type?.startsWith('image/')) {
         try {
           const reader = new FileReader();
           reader.onload = (event) => {
@@ -214,9 +219,9 @@ export default function ModalPembayaranTagihan({
   const isQrisAvailable = financeSetting?.isQrisActive !== false && !!financeSetting?.qrisImageUrl;
 
   const renderPetunjukBayar = () => {
-    const bankName = financeSetting?.bankName || 'Bank Mandiri';
-    const accNum = financeSetting?.accountNumber || '168-00-9988112-7';
-    const accHolder = financeSetting?.accountHolder || 'PT Station Technology';
+    const bankName = financeSetting?.bankName || '-';
+    const accNum = financeSetting?.accountNumber || '-';
+    const accHolder = financeSetting?.accountHolder || '-';
     const qrisUrl = financeSetting?.qrisImageUrl;
 
     // JIKA METODE DIPILIH: QRIS
@@ -489,7 +494,7 @@ export default function ModalPembayaranTagihan({
                         <span className="w-2 h-2 rounded-full bg-[#0D7A73]"></span>
                       )}
                     </div>
-                    <div className="text-[10px] text-slate-500 truncate">{financeSetting?.bankName || 'Bank Mandiri'}</div>
+                    <div className="text-[10px] text-slate-500 truncate">{financeSetting?.bankName || '-'}</div>
                   </div>
                 </button>
               )}
@@ -631,7 +636,7 @@ export default function ModalPembayaranTagihan({
             </div>
 
             <p className="text-xs font-semibold text-slate-700">
-              {financeSetting.bankName || 'Bank Mandiri'} • a.n. {financeSetting.accountHolder || 'PT Station Technology'}
+              {financeSetting.bankName} • a.n. {financeSetting.accountHolder}
             </p>
 
             <button

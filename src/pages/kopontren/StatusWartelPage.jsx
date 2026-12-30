@@ -18,6 +18,7 @@ import {
   Sparkles,
   Clock
 } from 'lucide-react';
+import { IS_BACKEND_CONNECTED } from '../../services/api';
 import RingkasanWartel from '../../components/kopontren/RingkasanWartel';
 import KartuWartel from '../../components/kopontren/KartuWartel';
 import { useStatusWartel } from '../../hooks/useStatusWartel';
@@ -156,7 +157,13 @@ export default function StatusWartelPage() {
     if (!window.confirm(`Yakin ingin menghapus ${name}?`)) {
       return;
     }
-    await deleteCustomBooth(id);
+    try {
+      await deleteCustomBooth(id);
+    } catch (err) {
+      setFormError(err.message || 'Gagal menghapus bilik wartel.');
+      showFeedback(err.message || 'Gagal menghapus bilik wartel.');
+      return;
+    }
     showFeedback(`${name} berhasil dihapus.`);
     setIsModalOpen(false);
     refetch();
@@ -260,7 +267,7 @@ export default function StatusWartelPage() {
             <span>Tambah Bilik</span>
           </button>
 
-          {daftar.length !== 10 && (
+          {!IS_BACKEND_CONNECTED && daftar.length !== 10 && (
             <button
               type="button"
               onClick={() => setIsResetConfirmOpen(true)}

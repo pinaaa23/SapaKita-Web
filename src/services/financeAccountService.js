@@ -24,7 +24,7 @@
  * Dilengkapi fallback offline / local mock jika server backend sedang tidak aktif.
  */
 
-import { apiFetch } from './api';
+import { apiFetch, IS_BACKEND_CONNECTED } from './api';
 import { generateRandomPassword } from './userService';
 
 const FINANCE_ACCOUNTS_STORAGE_KEY = 'sapakita_finance_accounts_local_v1';
@@ -116,6 +116,7 @@ export const getFinanceAccounts = async ({ search = '', role = 'All', status = '
       source: 'backend',
     };
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceAccountService] Gagal menghubungi GET /api/finance/admins, beralih ke fallback lokal:', err?.message || err);
 
     // Fallback data lokal jika backend tidak terhubung / offline

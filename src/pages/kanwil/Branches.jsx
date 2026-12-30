@@ -15,7 +15,7 @@ import {
   FileText
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { getYayasanBranches } from '../../services/YayasanService';
+import { getYayasanBranches } from '../../services/yayasanService';
 import { exportToExcel, exportToPDF } from '../../utils/exportUtils';
 
 export default function YayasanBranches() {

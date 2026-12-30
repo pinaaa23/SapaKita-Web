@@ -9,7 +9,7 @@
  * - PATCH /api/canteen/topups/:id/reject
  */
 
-import { apiFetch, getAuthToken, API_BASE_URL } from './api';
+import { apiFetch, getAuthToken, API_BASE_URL, IS_BACKEND_CONNECTED } from './api';
 import { isDummyMode } from '../dummy';
 import {
   PPN_RATE,
@@ -126,6 +126,7 @@ export async function getTopupSummary(params = {}) {
   };
 
   setPendingTopupCountSync(result.totalPending);
+  return result;
 }
 
 /**
@@ -196,6 +197,8 @@ export async function getSuperadminTopupHistory({
     tanggal: item.createdAt,
     createdAt: item.createdAt,
     approvedAt: item.approvedAt || null,
+    month: item.billingMonth || null,
+    year: item.billingYear || null,
     branchId: item.branchId,
     branchName: item.branchName || item.branch?.name || 'Cabang Lapas',
     staffName: item.user?.name || item.staffName || 'Operator Kantin',
@@ -320,6 +323,7 @@ export async function rejectTopupTransaction(id, reason = '') {
 
     return { success: true, data: res?.data || res };
   } catch (apiErr) {
+    if (IS_BACKEND_CONNECTED) throw apiErr;
     console.warn('[canteenTopupService] rejectTopupTransaction fallback offline:', apiErr?.message);
     const history = getStoredNationalHistory();
     const index = history.findIndex((item) => item.id === id);
@@ -412,6 +416,7 @@ export async function getAllCanteenBillingReport(monthParam, yearParam) {
       });
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[canteenTopupService] Gagal memuat national-summary dari backend, fallback ke agregasi lokal:', err?.message || err);
   }
 

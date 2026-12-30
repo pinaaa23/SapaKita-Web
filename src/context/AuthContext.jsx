@@ -92,7 +92,8 @@ export const AuthProvider = ({ children }) => {
       if (user?.kanwilName) return user.kanwilName;
       if (user?.email?.includes('diy') || user?.id === 'kanwil-diy') return 'Kanwil DI Yogyakarta';
       if (user?.email?.includes('jateng') || user?.id === 'kanwil-jateng') return 'Kanwil Jawa Tengah';
-      return 'Kanwil Jawa Barat';
+      if (user?.name) return user.name;
+      return 'Admin Yayasan';
     }
     if (user?.name && user.name.trim() !== '') {
       return user.name.trim().replace(/Pimpinan Kampus/gi, 'Pimpinan Pondok').replace(/Kampus/gi, 'Pondok');

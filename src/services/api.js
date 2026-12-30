@@ -154,8 +154,8 @@ export const apiFetch = async (endpoint, options = {}) => {
         ? 'Koneksi ke server timeout, coba lagi nanti' 
         : 'Server tidak dapat dihubungi, coba lagi nanti'
     );
-    networkError.status = 0;
-    networkError.isNetworkError = true;
+    // Bukan status 0: status 0 berarti "mode lokal" dan membuat service menyimpan ke localStorage lalu melapor sukses.
+    networkError.status = 503;
     networkError.originalError = err;
     throw networkError;
   } finally {

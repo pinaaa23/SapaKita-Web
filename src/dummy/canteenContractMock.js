@@ -17,6 +17,7 @@
  */
 
 import { isDummyMode } from './index';
+import { IS_BACKEND_CONNECTED } from '../services/api';
 
 const STORAGE_KEY_CONTRACTS = 'sapakita_canteen_contracts_v1';
 
@@ -28,6 +29,7 @@ const DEFAULT_CONTRACTS = {};
  * // MOCK - menunggu endpoint BE
  */
 export function getStoredContracts() {
+  if (IS_BACKEND_CONNECTED) return {};
   try {
     const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY_CONTRACTS) : null;
     if (raw) {

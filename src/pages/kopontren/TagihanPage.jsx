@@ -104,7 +104,7 @@ export default function TagihanPage() {
     const loadSettings = () => {
       getFinancePaymentSettings().then((s) => {
         if (isMounted && s) setFinanceSetting(s);
-      });
+      }).catch((err) => console.error('Gagal memuat rekening tujuan:', err));
     };
     loadSettings();
     window.addEventListener('finance_payment_settings_updated', loadSettings);

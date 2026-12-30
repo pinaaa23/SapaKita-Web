@@ -39,7 +39,7 @@ import {
   getYayasanAuditReport,
   getUnassignedBranches,
   assignBranchYayasan
-} from '../../services/YayasanService';
+} from '../../services/yayasanService';
 import { generateRandomPassword } from '../../services/userService';
 import { exportToExcel } from '../../utils/exportUtils';
 import { useAuth } from '../../context/AuthContext';

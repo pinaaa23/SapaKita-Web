@@ -87,9 +87,9 @@ export default function FinanceContracts() {
   // Payment Settings States (Rekening & QRIS Platform)
   const [paymentSettings, setPaymentSettings] = useState({
     id: 'default',
-    bankName: 'Bank Syariah Indonesia (BSI)',
-    accountNumber: '711-22-3344556-0',
-    accountHolder: 'PT SapaKita Solusi Pesantren',
+    bankName: '',
+    accountNumber: '',
+    accountHolder: '',
     qrisImageUrl: null,
     qrisContent: null,
     instructions: 'Transfer tepat sesuai nominal tagihan bagi hasil dan unggah bukti transfer yang sah.',
@@ -145,9 +145,9 @@ export default function FinanceContracts() {
       if (res) {
         setPaymentSettings({
           id: res.id || 'default',
-          bankName: res.bankName || 'Bank Syariah Indonesia (BSI)',
-          accountNumber: res.accountNumber || '711-22-3344556-0',
-          accountHolder: res.accountHolder || 'PT SapaKita Solusi Pesantren',
+          bankName: res.bankName || '',
+          accountNumber: res.accountNumber || '',
+          accountHolder: res.accountHolder || '',
           qrisImageUrl: res.qrisImageUrl || null,
           qrisContent: res.qrisContent || null,
           instructions: res.instructions || 'Transfer tepat sesuai nominal tagihan bagi hasil dan unggah bukti transfer yang sah.',

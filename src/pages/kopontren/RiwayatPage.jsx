@@ -3,7 +3,7 @@ import { History, RefreshCw } from 'lucide-react';
 import FilterPeriode from '../../components/kopontren/FilterPeriode';
 import KartuRingkasan from '../../components/kopontren/KartuRingkasan';
 import TabelTransaksi from '../../components/kopontren/TabelTransaksi';
-import { getRekap, getRiwayat } from '../../services/kopontren/KopontrenService';
+import { getRekap, getRiwayat } from '../../services/kopontren/kopontrenService';
 import {
   getCanteenBillingCalls,
   getCanteenBillingMonthly,

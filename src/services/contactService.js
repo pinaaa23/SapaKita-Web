@@ -7,11 +7,7 @@ const SANTRI_STORAGE_KEY = 'sapakita_santri_local_v1';
 
 const isOfflineError = (error) =>
   Boolean(
-    error?.isOffline ||
-      error?.status === 503 ||
-      error?.status === 404 ||
-      error?.message?.includes('Failed to fetch') ||
-      error?.message?.includes('Backend SapaKita belum terhubung')
+    error?.isNetworkError || error?.status === 0
   );
 
 const readLocalContacts = () => {

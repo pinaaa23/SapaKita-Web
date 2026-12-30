@@ -580,14 +580,6 @@ export default function Landing() {
               </a>
             </div>
           </div>
-                           transition-all duration-200"
-              >
-                Lihat cara kerja
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
           {/* Right — Mockup Image (Swipes in from right simultaneously with description) */}
           <div className="lg:col-span-6 flex justify-center lg:justify-end items-center lp-hero-swipe-right mt-4 lg:mt-0">
             <div className="relative w-full max-w-[310px] sm:max-w-[370px] lg:max-w-[440px] lg:translate-x-1">

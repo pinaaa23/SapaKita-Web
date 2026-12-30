@@ -18,7 +18,7 @@ import {
   FileText
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { getYayasanInmates, getYayasanBranches } from '../../services/YayasanService';
+import { getYayasanInmates, getYayasanBranches } from '../../services/yayasanService';
 import { exportToExcel, exportToPDF } from '../../utils/exportUtils';
 
 export default function YayasanInmates() {

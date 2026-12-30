@@ -25,7 +25,7 @@ import {
   getOfficialProvinces, 
   saveYayasanFromSuperadmin, 
   deleteYayasanFromSuperadmin 
-} from '../../services/YayasanService';
+} from '../../services/yayasanService';
 import { generateRandomPassword } from '../../services/userService';
 
 /**

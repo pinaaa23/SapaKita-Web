@@ -281,7 +281,7 @@ const Create = () => {
       if (err?.status === 403) {
         setErrorMsg('Anda tidak memiliki akses.');
       } else if (err?.status === 404 || err?.status === 405 || err?.isNetworkError || err?.status === 0) {
-        setErrorMsg('Fitur ini belum tersedia di sistem backend');
+        setErrorMsg(err?.message || 'Fitur ini belum tersedia di sistem backend');
       } else if (err?.status === 400) {
         const msg = err?.data?.message || err?.message || 'Email sudah dipakai, gunakan yang lain.';
         setErrorMsg(msg);

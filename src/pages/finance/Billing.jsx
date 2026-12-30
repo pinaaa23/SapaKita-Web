@@ -52,6 +52,7 @@ import {
 } from '../../services/canteenBillingService';
 import { formatTanggal } from '../../utils/formatKantin';
 import TransferProofModal from '../../components/finance/TransferProofModal';
+import { IS_BACKEND_CONNECTED } from '../../services/api';
 
 export default function FinanceBilling() {
   const [searchParams] = useSearchParams();
@@ -196,14 +197,25 @@ export default function FinanceBilling() {
       setAllHistoryTopups(combinedHistory);
 
       // 1. Ambil setoran pending dari API topup
-      const pendingFromTopups = topupList.filter(
-        (t) => t.status === 'Menunggu' || t.status === 'PENDING'
-      );
+      const pendingFromTopups = topupList
+        .filter((t) => t.status === 'Menunggu' || t.status === 'PENDING')
+        .map((t) => {
+          // nominal top up adalah uang yang sudah ditransfer (porsi platform), bukan omzet kotor
+          const bill = (Array.isArray(financeRes) ? financeRes : []).find(
+            (b) => t.month && b.branchId === t.branchId && b.month === t.month && b.year === t.year
+          );
+          return {
+            ...t,
+            grossAmount: Number(bill?.grossAmount) || t.nominal,
+            canteenKeepAmount: Number(bill?.canteenKeepAmount) || 0,
+            depositAmountToFinance: t.nominal,
+          };
+        });
 
       // 2. Ambil juga dari storage lokal jika API topup di-403 oleh backend untuk role Finance
       let pendingFromLocalStorage = [];
       try {
-        if (typeof window !== 'undefined') {
+        if (!IS_BACKEND_CONNECTED) {
           const rawLocal = localStorage.getItem('sapakita_superadmin_canteen_history_v1');
           if (rawLocal) {
             const parsed = JSON.parse(rawLocal);
@@ -245,7 +257,10 @@ export default function FinanceBilling() {
       // 4. Ambil juga dari nationalRes jika ada cabang yang berstatus 'Menunggu ACC'
       const pendingFromNational = (Array.isArray(nationalRes) ? nationalRes : [])
         .filter((b) => b.statusPembayaran === 'Menunggu ACC' || b.rawStatus === 'PENDING')
-        .map((b) => ({
+        .map((b) => {
+          const gross = Number(b.totalAmount || b.subtotal || b.grossAmount || 0);
+          const deposit = Math.round((gross * Number(b.vendorPercent ?? 60)) / 100);
+          return {
           id: b.paymentProof?.id || `INV-${b.year || selectedYear}${String(b.month || selectedMonth).padStart(2, '0')}-${(b.branchId || b.id || 'KTN').slice(0, 6).toUpperCase()}`,
           tanggal: b.paymentProof?.createdAt || b.paymentProof?.tanggal || new Date().toISOString(),
           createdAt: b.paymentProof?.createdAt || b.paymentProof?.tanggal || new Date().toISOString(),
@@ -253,8 +268,8 @@ export default function FinanceBilling() {
           branchName: b.uptName || b.branchName || 'Pondok Pesantren',
           canteenName: b.canteenName || (b.uptName ? `Kopontren ${b.uptName}` : 'Kopontren Pondok'),
           staffName: b.paymentProof?.staffName || 'Kasir Kopontren',
-          nominal: Number(b.totalAmount || b.subtotal || b.grossAmount || 0) * 0.60 || 50000,
-          totalBayar: Number(b.totalAmount || b.subtotal || b.grossAmount || 0) * 0.60 || 50000,
+          nominal: deposit,
+          totalBayar: deposit,
           status: 'Menunggu',
           rawStatus: 'PENDING',
           proofUrl: b.paymentProof?.proofUrl || b.paymentProof?.proofStreamUrl || null,
@@ -263,10 +278,11 @@ export default function FinanceBilling() {
           isNationalBilling: true,
           month: b.month || Number(selectedMonth),
           year: b.year || Number(selectedYear),
-          grossAmount: Number(b.totalAmount || b.subtotal || b.grossAmount || 0) || 71428,
-          canteenKeepAmount: Math.round(Number(b.totalAmount || b.subtotal || b.grossAmount || 0) * 0.40) || 21428,
-          depositAmountToFinance: Math.round(Number(b.totalAmount || b.subtotal || b.grossAmount || 0) * 0.60) || 50000,
-        }));
+          grossAmount: gross,
+          canteenKeepAmount: gross - deposit,
+          depositAmountToFinance: deposit,
+          };
+        });
 
       // Gabungkan & deduplikasi ID
       const combinedPending = [...pendingFromTopups];
@@ -309,6 +325,7 @@ export default function FinanceBilling() {
             split: fb.split,
             shares: fb.shares,
             paymentProof: fb.proof,
+            isFinanceBilling: true,
           };
         });
       } else if (Array.isArray(nationalRes) && nationalRes.length > 0) {
@@ -393,6 +410,16 @@ export default function FinanceBilling() {
     setApproveNotes(detailActionNotes || 'Setoran kasir/kantin telah diverifikasi & disetujui (ACC) oleh Super Administrator.');
   };
 
+  // Satu setoran tercatat sebagai top up kantin dan tagihan finance. Backend melunasi tagihan saat top up di-ACC, jadi top up didahulukan.
+  const prosesSetoran = (item, prosesTopup, prosesTagihan, catatan) => {
+    const topup = pendingTopups.find(
+      (t) => !t.isFinanceBilling && !t.isNationalBilling &&
+        (t.id === item.id || (t.month && t.branchId === item.branchId && t.month === item.month && t.year === item.year))
+    );
+    if (topup) return prosesTopup(topup.id, catatan);
+    return item.isFinanceBilling ? prosesTagihan(item.id, catatan) : prosesTopup(item.id, catatan);
+  };
+
   // Handler Konfirmasi Eksekusi ACC
   const handleConfirmApprove = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -401,11 +428,7 @@ export default function FinanceBilling() {
     setIsProcessingAction(true);
     try {
       const accNotes = approveNotes || 'Setoran kasir/kantin telah diverifikasi & disetujui (ACC) oleh Admin Keuangan.';
-      // Panggil API lama Superadmin (approveTopupTransaction) untuk sinkronisasi kasir kantin
-      await approveTopupTransaction(approveModalItem.id, accNotes).catch(() => null);
-
-      // Panggil modul finance approve jika ada id billing finance
-      await approveCanteenDeposit(approveModalItem.id, accNotes).catch(() => null);
+      await prosesSetoran(approveModalItem, approveTopupTransaction, approveCanteenDeposit, accNotes);
 
       showToast(`Setoran ${approveModalItem.canteenName || approveModalItem.branchName} BERHASIL DISETUJUI (ACC).`);
       if (proofPreviewItem?.id === approveModalItem.id) setProofPreviewItem(null);
@@ -443,11 +466,7 @@ export default function FinanceBilling() {
     try {
       const reasonText = rejectReason.trim();
 
-      // Panggil API lama rejectTopupTransaction untuk update riwayat kantin
-      await rejectTopupTransaction(rejectModalItem.id, reasonText).catch(() => null);
-
-      // Panggil finance reject
-      await rejectCanteenDeposit(rejectModalItem.id, reasonText).catch(() => null);
+      await prosesSetoran(rejectModalItem, rejectTopupTransaction, rejectCanteenDeposit, reasonText);
 
       showToast(`Setoran dari ${rejectModalItem.canteenName || rejectModalItem.branchName} DITOLAK.`);
       setRejectModalItem(null);
@@ -569,12 +588,12 @@ export default function FinanceBilling() {
   const pendingGrossTotal = pendingRequestsList.reduce((acc, item) => acc + (item.grossAmount || item.totalBayar || item.nominal || 0), 0);
   const pendingKeepTotal = pendingRequestsList.reduce((acc, item) => {
     const gross = item.grossAmount || item.totalBayar || item.nominal || 0;
-    return acc + (item.canteenKeepAmount || Math.round(gross * 0.40));
+    return acc + (item.canteenKeepAmount ?? Math.round(gross * 0.40));
   }, 0);
   const pendingDepositTotal = pendingRequestsList.reduce((acc, item) => {
     const gross = item.grossAmount || item.totalBayar || item.nominal || 0;
-    const keep = item.canteenKeepAmount || Math.round(gross * 0.40);
-    return acc + (item.depositAmountToFinance || Math.round(gross * 0.60));
+    const keep = item.canteenKeepAmount ?? Math.round(gross * 0.40);
+    return acc + (item.depositAmountToFinance ?? Math.round(gross * 0.60));
   }, 0);
 
   // Statistik Tab 3 (Riwayat Setoran)
@@ -1016,8 +1035,8 @@ export default function FinanceBilling() {
                   <tbody className="divide-y divide-slate-100">
                     {pendingRequestsList.map((item) => {
                       const gross = item.grossAmount || item.totalBayar || item.nominal || 0;
-                      const keep = item.canteenKeepAmount || Math.round(gross * 0.40);
-                      const deposit = item.depositAmountToFinance || Math.round(gross * 0.60);
+                      const keep = item.canteenKeepAmount ?? Math.round(gross * 0.40);
+                      const deposit = item.depositAmountToFinance ?? Math.round(gross * 0.60);
 
                       return (
                         <tr key={item.id} className="hover:bg-amber-50/25 transition-colors">
@@ -1623,13 +1642,13 @@ canApprove={canManageBilling}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-sky-800">
-                  <span className="text-slate-500 font-medium">Hak Dikelola Pondok (40%):</span>
+                  <span className="text-slate-500 font-medium">Hak Dikelola Pondok:</span>
                   <span className="font-bold text-sky-700">
-                    {formatRupiah(approveModalItem.canteenKeepAmount || Math.round((approveModalItem.grossAmount || approveModalItem.nominal || 0) * 0.40))}
+                    {formatRupiah(approveModalItem.canteenKeepAmount ?? Math.round((approveModalItem.grossAmount || approveModalItem.nominal || 0) * 0.40))}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-sm font-black">
-                  <span className="text-slate-900">Setoran Diterima Platform (60%):</span>
+                  <span className="text-slate-900">Setoran Diterima Platform:</span>
                   <span className="text-emerald-600 text-base">
                     {formatRupiah(approveModalItem.depositAmountToFinance || approveModalItem.totalBayar || approveModalItem.nominal || Math.round((approveModalItem.grossAmount || 0) * 0.60))}
                   </span>
@@ -1890,8 +1909,7 @@ canApprove={canManageBilling}
                                 }
                                 setIsProcessingAction(true);
                                 try {
-                                  await rejectTopupTransaction(detailModalItem.id, detailRejectReason.trim()).catch(() => null);
-                                  await rejectCanteenDeposit(detailModalItem.id, detailRejectReason.trim()).catch(() => null);
+                                  await prosesSetoran(detailModalItem, rejectTopupTransaction, rejectCanteenDeposit, detailRejectReason.trim());
                                   showToast(`Setoran ${detailModalItem.canteenName} DITOLAK.`);
                                   setDetailModalItem(null);
                                   loadData();

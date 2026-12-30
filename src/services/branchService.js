@@ -1,4 +1,4 @@
-import { apiFetch, logout } from './api';
+import { apiFetch, logout, IS_BACKEND_CONNECTED } from './api';
 
 // Endpoint path disimpan dalam konstanta di atas file agar mudah diganti
 export const BRANCHES_ENDPOINT = '/api/branches';
@@ -401,6 +401,7 @@ export const getBranches = async ({ search = '', page = 1, limit = 20 } = {}) =>
       logout();
       throw error;
     }
+    if (IS_BACKEND_CONNECTED) throw error;
     console.log('[BranchService] Backend belum terhubung, memakai data Pondok Pesantren lokal:', error?.message || error);
     try {
       let filtered = readLocalBranches()

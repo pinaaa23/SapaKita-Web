@@ -518,23 +518,28 @@ export const deleteKanwilFromSuperadmin = async (kanwilId) => {
  */
 export const getKanwilDashboardSummary = async (kanwilId) => {
   try {
-    const res = await apiFetch('/api/dashboard/kanwil-summary');
+    const [res, omzetRes] = await Promise.all([
+      apiFetch('/api/dashboard/kanwil-summary'),
+      apiFetch('/api/canteen/reports/summary?periode=bulanan'),
+    ]);
     const data = res.data || {};
+    // totalTransactions dari dashboard adalah jumlah transaksi, bukan rupiah
+    const omzet = omzetRes.data?.summary || {};
     return {
       totalCalls: data.totalCalls || 0,
-      totalRevenue: data.totalTransactions || 0,
+      totalRevenue: Number(omzet.totalRevenue) || 0,
       activeBranches: data.activeBranches || 0,
       totalUpts: data.totalBranches || (data.branches ? data.branches.length : 0),
       totalInmates: data.totalInmates || 0,
       totalWbps: data.totalInmates || 0,
-      successRate: data.totalCalls > 0 ? Number(((data.answeredCalls / data.totalCalls) * 100).toFixed(1)) : (data.successRate || 98.4),
+      successRate: data.totalCalls > 0 ? Number(((data.answeredCalls / data.totalCalls) * 100).toFixed(1)) : 0,
       callsGrowth: data.callsGrowth || 0,
-      revenueGrowth: data.transactionsGrowth || 0,
+      revenueGrowth: Number(omzet.revenueGrowth) || 0,
       branchesGrowth: 0,
       successRateGrowth: 0,
-      avgCallDurationSeconds: 300,
+      avgCallDurationSeconds: data.avgCallDurationSeconds || 0,
       revenueTrend: [
-        { month: 'Bulan Ini', total: data.totalTransactions || 0 }
+        { month: 'Bulan Ini', total: Number(omzet.totalRevenue) || 0 }
       ],
       callVolume: [
         { date: 'Total Panggilan', total: data.totalCalls || 0 }

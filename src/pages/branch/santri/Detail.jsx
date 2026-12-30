@@ -268,7 +268,7 @@ const SantriDetail = () => {
                   if (err?.status === 403) {
                     showToast('Anda tidak memiliki akses.', 'error');
                   } else if (err?.status === 404 || err?.status === 405 || err?.isNetworkError || err?.status === 0) {
-                    showToast('Fitur ini belum tersedia di sistem backend.', 'error');
+                    showToast(err?.message || 'Fitur ini belum tersedia di sistem backend.', 'error');
                   } else if (err?.status === 400) {
                     showToast(err?.message || 'Permintaan gagal.', 'error');
                   } else {

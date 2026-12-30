@@ -22,7 +22,7 @@ import {
   Download
 } from 'lucide-react';
 import { getYayasanCalls, getCallHistory } from '../../services/callService';
-import { getYayasanBranches } from '../../services/YayasanService';
+import { getYayasanBranches } from '../../services/yayasanService';
 import { USE_MOCK_SUPERADMIN } from '../../services/mockStorage';
 import AudioPlayerPanel from '../../components/branch/AudioPlayerPanel';
 import { useAuth } from '../../context/AuthContext';

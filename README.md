@@ -38,6 +38,6 @@ Halaman login terpadu (`/login`) melayani seluruh role pengguna:
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 18, Vite 8, Tailwind CSS, Lucide Icons, HLS.js
+- **Frontend**: React 18, Vite 8, Tailwind CSS, Lucide Icons
 - **State & Routing**: React Router DOM v6, React Context
 - **Charts & Export**: Chart.js, Recharts, XLSX, JSPDF

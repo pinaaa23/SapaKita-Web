@@ -76,145 +76,10 @@ canApprove = true,
   if (!isOpen || !item) return null;
 
   const gross = item.grossAmount || item.totalBayar || item.nominal || 0;
-  const depositAmount = item.depositAmountToFinance || Math.round(gross * 0.55);
-  const canteenKeep = item.canteenKeepAmount || Math.round(gross * 0.45);
-  const transferDate = item.paymentDate ? new Date(item.paymentDate) : new Date();
-  const formattedDate = transferDate.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  const formattedTime = transferDate.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  const depositAmount = item.depositAmountToFinance ?? Math.round(gross * 0.55);
+  const canteenKeep = item.canteenKeepAmount ?? Math.round(gross * 0.45);
 
-  const refNumber = item.paymentRef || item.proof?.transferId || `TRX-${Date.now().toString().slice(-8)}`;
-
-  const handleDownloadProof = () => {
-    const realImgUrl = item.proofUrl || item.proof?.proofImage;
-    if (realImgUrl && !realImgUrl.includes('virtual-proof')) {
-      window.open(realImgUrl, '_blank');
-      return;
-    }
-    // Buat canvas untuk generate gambar struk transfer asli
-    const canvas = document.createElement('canvas');
-    canvas.width = 600;
-    canvas.height = 800;
-    const ctx = canvas.getContext('2d');
-
-    // Background gradient Livin Mandiri
-    const grad = ctx.createLinearGradient(0, 0, 0, 800);
-    grad.addColorStop(0, '#003366');
-    grad.addColorStop(0.18, '#004080');
-    grad.addColorStop(0.3, '#f8fafc');
-    grad.addColorStop(1, '#ffffff');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 600, 800);
-
-    // Header Bank
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px Arial, sans-serif';
-    ctx.fillText('LIVIN\' BY MANDIRI', 30, 45);
-
-    ctx.font = 'normal 13px Arial, sans-serif';
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('Resi Bukti Transfer Dana Online', 30, 70);
-
-    // Box Putih
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = 'rgba(0,0,0,0.1)';
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.roundRect(30, 95, 540, 670, 16);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Lingkaran Centang Hijau
-    ctx.fillStyle = '#10b981';
-    ctx.beginPath();
-    ctx.arc(300, 155, 32, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('✓', 300, 165);
-
-    // Teks Berhasil
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 18px Arial';
-    ctx.fillText('TRANSFER BERHASIL', 300, 215);
-
-    ctx.font = 'normal 12px Arial';
-    ctx.fillStyle = '#64748b';
-    ctx.fillText(`${formattedDate} • ${formattedTime} WIB`, 300, 235);
-
-    // Nominal Besar
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 26px Arial';
-    ctx.fillText(formatRupiah(depositAmount), 300, 280);
-
-    // Garis putus-putus
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.moveTo(50, 310);
-    ctx.lineTo(550, 310);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Detail Transaksi
-    ctx.textAlign = 'left';
-    ctx.font = 'normal 12px Arial';
-    ctx.fillStyle = '#64748b';
-
-    let y = 345;
-    const drawRow = (label, value, isBold = false) => {
-      ctx.fillStyle = '#64748b';
-      ctx.font = 'normal 12px Arial';
-      ctx.fillText(label, 55, y);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = isBold ? 'bold 12px Arial' : 'normal 12px Arial';
-      ctx.textAlign = 'right';
-      ctx.fillText(value, 545, y);
-      ctx.textAlign = 'left';
-      y += 32;
-    };
-
-    drawRow('Nomor Referensi', refNumber, true);
-    drawRow('Pengirim (Kopontren Pondok)', item.canteenName);
-    drawRow('Rekening Pengirim', `${item.accountNumber} (${item.bankName})`);
-    drawRow('Penerima', 'PT SapaKita Solusi Pesantren', true);
-    drawRow('Bank Penerima', 'Bank Syariah Indonesia (BSI)');
-    drawRow('Nomor Rekening Penerima', '711-22-3344556-0');
-    drawRow('Total Cash di Kopontren', formatRupiah(item.grossAmount));
-    drawRow('Hak Internal Pesantren (40% Dikelola)', formatRupiah(canteenKeep));
-    drawRow('Jenis Setoran', 'Setoran Bagi Hasil SapaKita');
-    drawRow('Catatan Petugas', 'Kewajiban setor periode ' + item.month + '/' + item.year);
-
-    // Footer Struk
-    ctx.fillStyle = '#f1f5f9';
-    ctx.beginPath();
-    ctx.roundRect(50, 690, 500, 50, 8);
-    ctx.fill();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#475569';
-    ctx.font = 'bold 11px Arial';
-    ctx.fillText('DOKUMEN RESMI BUKTI TRANSFER SETORAN KOPONTREN SAPAKITA', 300, 715);
-    ctx.font = 'normal 10px Arial';
-    ctx.fillText('Simpan resi ini sebagai bukti pembayaran yang sah', 300, 730);
-
-    // Download link
-    const link = document.createElement('a');
-    link.download = `Bukti_Transfer_${item.branchName.replace(/\s+/g, '_')}_${refNumber}.png`;
-    link.href = canvas.toDataURL('image/png');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const handleDownloadProof = () => window.open(displayProofUrl, '_blank');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200">
@@ -243,7 +108,8 @@ canApprove = true,
           <div className="flex items-center gap-2">
             <button
               onClick={handleDownloadProof}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+              disabled={!displayProofUrl}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               title="Unduh Berkas Gambar Bukti Transfer"
             >
               <Download className="w-4 h-4 text-emerald-600" />
@@ -325,68 +191,8 @@ canApprove = true,
                     </div>
                   </div>
                 ) : (
-                  /* Visual Autentik Struk Mobile Banking Transfer PasCall */
-                  <div className="bg-slate-50 font-sans text-xs">
-                    {/* Header Bank Mandiri / Mobile Banking */}
-                    <div className="bg-gradient-to-r from-[#003366] to-[#004e92] p-4 text-white text-center relative">
-                      <div className="flex items-center justify-between text-[11px] text-blue-200 mb-2">
-                        <span>LIVIN' MANDIRI</span>
-                        <span className="font-mono">{formattedTime} WIB</span>
-                      </div>
-                      <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-md mb-2">
-                        <Check className="w-7 h-7 stroke-[3]" />
-                      </div>
-                      <h4 className="text-sm font-black tracking-wide text-white">TRANSFER BERHASIL</h4>
-                      <p className="text-[11px] text-blue-100 mt-0.5">{formattedDate}</p>
-                    </div>
-
-                    {/* Nominal Besar */}
-                    <div className="p-4 bg-white text-center border-b border-slate-100">
-                      <span className="text-[11px] text-slate-400 block font-medium">Total Nominal Transfer</span>
-                      <p className="text-xl font-black text-slate-900 mt-1">
-                        {formatRupiah(depositAmount)}
-                      </p>
-                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                        Bebas Biaya Admin
-                      </span>
-                    </div>
-
-                    {/* Rincian Transaksi */}
-                    <div className="p-4 space-y-2.5 text-[11px] bg-slate-50/50">
-                      <div className="flex justify-between pb-1.5 border-b border-slate-200/70">
-                        <span className="text-slate-500">No. Referensi Bank:</span>
-                        <span className="font-mono font-bold text-slate-800">{refNumber}</span>
-                      </div>
-                      <div className="flex justify-between pb-1.5 border-b border-slate-200/70">
-                        <span className="text-slate-500">Rekening Pengirim:</span>
-                        <div className="text-right">
-                          <span className="font-bold text-slate-800 block">{item.canteenName}</span>
-                          <span className="text-[10px] text-slate-500 font-mono">{item.accountNumber} ({item.bankName})</span>
-                        </div>
-                      </div>
-                      <div className="flex justify-between pb-1.5 border-b border-slate-200/70">
-                        <span className="text-slate-500">Rekening Penerima:</span>
-                        <div className="text-right">
-                          <span className="font-bold text-slate-800 block">PT SapaKita Solusi Pesantren</span>
-                          <span className="text-[10px] text-slate-500 font-mono">711-22-3344556-0 (BSI)</span>
-                        </div>
-                      </div>
-                      <div className="flex justify-between pb-1.5 border-b border-slate-200/70">
-                        <span className="text-slate-500">Keterangan / Berita:</span>
-                        <span className="font-semibold text-slate-700 text-right">
-                          Setoran Tagihan Periode {item.month}/{item.year}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-500">Status Validasi:</span>
-                        <span className="font-bold text-emerald-600">Terotentikasi BSI Mobile</span>
-                      </div>
-                    </div>
-
-                    {/* Footer Struk */}
-                    <div className="p-3 bg-slate-100 text-center text-[10px] text-slate-500 border-t border-slate-200 font-medium">
-                      Bukti transfer ini sah dan diterbitkan otomatis oleh sistem perbankan.
-                    </div>
+                  <div className="p-8 text-center text-xs text-slate-500">
+                    Foto bukti transfer tidak tersedia. Jangan setujui setoran ini sebelum bukti aslinya diperiksa.
                   </div>
                 )}
               </div>
@@ -426,11 +232,11 @@ canApprove = true,
                     <span className="font-extrabold text-slate-800">{formatRupiah(item.grossAmount)}</span>
                   </div>
                   <div className="flex justify-between text-sky-800">
-                    <span>Hak Internal Pondok (40% Dikelola Kopontren):</span>
+                    <span>Hak Internal Pondok (Dikelola Kopontren):</span>
                     <span className="font-bold">-{formatRupiah(canteenKeep)}</span>
                   </div>
                   <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
-                    <span className="font-bold text-slate-800">Harus Disetor ke Platform (60%):</span>
+                    <span className="font-bold text-slate-800">Disetor ke Platform:</span>
                     <span className="font-black text-emerald-700 text-sm">
                       {formatRupiah(depositAmount)}
                     </span>
@@ -444,7 +250,7 @@ canApprove = true,
                     <span>Rekening Penampung Finance SapaKita</span>
                   </div>
                   <p className="text-slate-600">
-                    Bank Syariah Indonesia (BSI) No. <strong>711-22-3344556-0</strong> a.n. <strong>PT SapaKita Solusi Pesantren</strong>
+                    {item.proof?.targetBank || item.paymentProof?.targetBank || item.bankTarget || '-'} No. <strong>{item.proof?.targetAccount || item.paymentProof?.targetAccount || '-'}</strong>
                   </p>
                 </div>
 
@@ -455,12 +261,12 @@ canApprove = true,
                   </span>
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div className="bg-teal-50 p-2.5 rounded-xl text-teal-900 border border-teal-100">
-                      <span className="block text-[10px] text-teal-700 font-semibold">Platform SapaKita (50%)</span>
-                      <span className="font-bold text-xs">{formatRupiah(item.shares?.platform?.amount ?? item.shares?.vendor?.amount ?? Math.round((item.grossAmount || item.nominal || 0) * 0.50))}</span>
+                      <span className="block text-[10px] text-teal-700 font-semibold">Platform SapaKita</span>
+                      <span className="font-bold text-xs">{formatRupiah(item.shares?.platform?.amount ?? item.shares?.vendor?.amount ?? depositAmount)}</span>
                     </div>
                     <div className="bg-amber-50 p-2.5 rounded-xl text-amber-900 border border-amber-100">
-                      <span className="block text-[10px] text-amber-700 font-semibold">Pesantren / Kopontren (50%)</span>
-                      <span className="font-bold text-xs">{formatRupiah(item.shares?.pesantren?.amount ?? item.shares?.koperasi?.amount ?? Math.round((item.grossAmount || item.nominal || 0) * 0.50))}</span>
+                      <span className="block text-[10px] text-amber-700 font-semibold">Pesantren / Kopontren</span>
+                      <span className="font-bold text-xs">{formatRupiah(item.shares?.pesantren?.amount ?? item.shares?.koperasi?.amount ?? canteenKeep)}</span>
                     </div>
                   </div>
                 </div>

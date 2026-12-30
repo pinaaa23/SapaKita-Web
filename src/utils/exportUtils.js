@@ -1001,9 +1001,9 @@ export const exportInvoicePDF = ({
       } catch { }
     }
 
-    const bankName = resolvedBank?.bankName || 'Bank Syariah Indonesia (BSI)';
-    const accNo = resolvedBank?.accountNumber || '711-22-3344556-0';
-    const accHolder = resolvedBank?.accountHolder || 'PT SapaKita Solusi Pesantren';
+    const bankName = resolvedBank?.bankName || '-';
+    const accNo = resolvedBank?.accountNumber || '-';
+    const accHolder = resolvedBank?.accountHolder || '-';
 
     const boxW = pageWidth - margin * 2;
     const boxH = 31;

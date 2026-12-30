@@ -12,7 +12,7 @@
  * ============================================================================
  */
 
-import { apiFetch, getAuthUser } from './api';
+import { apiFetch, getAuthUser, IS_BACKEND_CONNECTED } from './api';
 import { isDummyMode } from '../dummy';
 import { getBranches } from './branchService';
 import {
@@ -191,7 +191,7 @@ export async function getCanteenBillingNational(month, year) {
 
   // Tambahkan juga dari cache kontrak Finance jika ada
   try {
-    const rawFinContracts = typeof window !== 'undefined' ? localStorage.getItem('sapakita_finance_contracts_v2') : null;
+    const rawFinContracts = !IS_BACKEND_CONNECTED ? localStorage.getItem('sapakita_finance_contracts_v2') : null;
     if (rawFinContracts) {
       const parsedFin = JSON.parse(rawFinContracts);
       if (Array.isArray(parsedFin)) {

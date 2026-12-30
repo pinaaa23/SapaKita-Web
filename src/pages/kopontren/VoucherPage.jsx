@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Copy, Check, Printer, ArrowRight, FileX, AlertCircle, ShoppingBag, History } from 'lucide-react';
-import { getTransaksiById } from '../../services/kopontren/KopontrenService';
+import { getTransaksiById } from '../../services/kopontren/kopontrenService';
 import { formatTanggal } from '../../utils/formatKopontren';
 import { VOUCHER_CODE_LENGTH } from '../../config/voucherConfig';
 import EmptyState from '../../components/kopontren/EmptyState';

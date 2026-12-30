@@ -160,7 +160,7 @@ const Detail = () => {
         navigate('/login', { replace: true });
         return;
       }
-      showToast('Fitur ini belum tersedia di sistem backend');
+      showToast(err?.message || 'Fitur ini belum tersedia di sistem backend');
     } finally {
       setIsResetting(false);
     }

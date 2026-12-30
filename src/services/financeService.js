@@ -19,7 +19,7 @@
  * sehingga antarmuka tetap berjalan mulus.
  */
 
-import { apiFetch, API_BASE_URL } from './api';
+import { apiFetch, API_BASE_URL, IS_BACKEND_CONNECTED } from './api';
 import { saveStoredContract } from '../dummy/canteenContractMock';
 
 export const DEFAULT_REVENUE_SPLIT = {
@@ -508,11 +508,12 @@ export const getFinanceContracts = async () => {
   try {
     const res = await apiFetch('/api/finance/contracts');
     const data = res?.data || (Array.isArray(res) ? res : null);
-    if (Array.isArray(data) && data.length > 0) {
+    if (Array.isArray(data)) {
       localStorage.setItem(CONTRACTS_STORAGE_KEY, JSON.stringify(data));
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/contracts fallback:', err?.message);
   }
   return getFinanceContractsFromStorage();
@@ -579,6 +580,7 @@ export const saveFinanceContract = async (branchId, contractData) => {
       return updated;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] PUT /api/finance/contracts/:branchId fallback:', err?.message);
   }
   return saveFinanceContractToStorage(branchId, contractData);
@@ -606,6 +608,7 @@ export const getFinanceBillings = async (params = {}) => {
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/billings fallback:', err?.message);
   }
   return getFinanceBillingsFromStorage(params);
@@ -626,6 +629,7 @@ export const getAllFinanceBillings = async () => {
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] Fallback getAllFinanceBillings:', err?.message);
   }
   return getAllFinanceBillingsFromStorage();
@@ -649,6 +653,7 @@ export const getFinanceSummary = async (month = null, year = 2026) => {
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/summary fallback:', err?.message);
   }
   return getFinanceSummaryFromStorage(month, year);
@@ -669,6 +674,7 @@ export const getFinanceReports = async (year = 2026, branchId = null) => {
     const res = await apiFetch(endpoint);
     if (res?.data) return res.data;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/reports fallback:', err?.message);
   }
   return null;
@@ -688,6 +694,7 @@ export const getPendingCanteenDepositCount = async () => {
     if (typeof res?.count === 'number') return res.count;
     if (typeof res?.data?.count === 'number') return res.data.count;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     // fallback
   }
   const all = getAllFinanceBillingsFromStorage();
@@ -707,6 +714,7 @@ export const approveCanteenDeposit = async (billingId, notes = '') => {
     window.dispatchEvent(new Event('finance_billing_updated'));
     return res?.data || res;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] PATCH approve fallback ke storage:', err?.message);
     const billings = getAllFinanceBillingsFromStorage();
     const idx = billings.findIndex((b) => b.id === billingId);
@@ -740,6 +748,7 @@ export const rejectCanteenDeposit = async (billingId, reason = '') => {
     window.dispatchEvent(new Event('finance_billing_updated'));
     return res?.data || res;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] PATCH reject fallback ke storage:', err?.message);
     const billings = getAllFinanceBillingsFromStorage();
     const idx = billings.findIndex((b) => b.id === billingId);
@@ -795,6 +804,7 @@ export const getFinanceBillingById = async (id) => {
     const res = await apiFetch(`/api/finance/billings/${id}`);
     if (res?.data) return res.data;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/billings/:id fallback:', err?.message);
   }
   const all = getAllFinanceBillingsFromStorage();
@@ -818,6 +828,7 @@ export const getFinancePaymentSettings = async () => {
     if (res?.data) return res.data;
     if (res?.bankName) return res;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/payment-settings fallback:', err?.message);
   }
 
@@ -872,6 +883,7 @@ export const updateFinancePaymentSettings = async (payload) => {
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] PUT /api/finance/payment-settings fallback:', err?.message);
     if (!(payload instanceof FormData)) {
       localStorage.setItem('sapakita_finance_payment_settings', JSON.stringify(payload));
@@ -899,6 +911,7 @@ export const getGlobalBillingSettings = async () => {
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] GET /api/finance/global-settings fallback:', err?.message);
   }
 
@@ -945,6 +958,7 @@ export const updateGlobalBillingSettings = async (payload) => {
       return data;
     }
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[FinanceService] PUT /api/finance/global-settings fallback:', err?.message);
     const existing = await getGlobalBillingSettings();
     const updated = { ...existing, ...payload };

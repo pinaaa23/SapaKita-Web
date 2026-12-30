@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getTransaksiById } from '../../services/kopontren/KopontrenService';
+import { getTransaksiById } from '../../services/kopontren/kopontrenService';
 import StrukTransaksi from '../../components/kopontren/StrukTransaksi';
 import EmptyState from '../../components/kopontren/EmptyState';
 import { FileX } from 'lucide-react';

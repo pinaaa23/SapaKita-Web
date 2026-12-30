@@ -239,22 +239,7 @@ export async function buatTransaksi({ napi, paket, metode = 'Tunai', notes = '' 
       throw err;
     }
 
-    const errMsg = err?.message || err?.data?.message || '';
-    // Jika WBP belum tersinkron di DB backend (data mock/lokal), lakukan fallback terbitkan voucher lokal agar operasional kasir tidak terhenti
-    const isWbpNotFoundInBe = err?.status === 404 && (
-      errMsg.includes('tidak ditemukan di cabang ini') ||
-      errMsg.includes('tidak ditemukan') ||
-      napi?.isMock
-    );
-
-    if (isWbpNotFoundInBe) {
-      console.warn('[KantinService] WBP belum terdaftar di DB backend (data mock FE). Melakukan fallback transaksi lokal:', errMsg);
-      const localTx = createLocalTx();
-      return localTx;
-    }
-
-    // Jika bukan kasus WBP belum sinkron (misal saldo/kuota menit kasir habis), lempar error asli
-    console.error('[KantinService] Transaksi ditolak atau gagal di BE:', errMsg);
+    console.error('[KantinService] Transaksi ditolak atau gagal di BE:', err?.message || err);
     throw err;
   }
 }
@@ -322,15 +307,7 @@ export async function getTransaksiById(id) {
     return result;
   } catch (err) {
     if (localFound) return localFound;
-    if (err?.status === 404) {
-      try {
-        const { dummyStore } = await import('../../dummy/store');
-        const transactions = dummyStore.getTransactions();
-        const found = transactions.find((t) => t.id === id || t.kodeVoucher === id);
-        if (found) return found;
-      } catch {}
-      return null;
-    }
+    if (err?.status === 404) return null;
     if (err?.status === 401) {
       if (localFound) return localFound;
       logout();

@@ -1,4 +1,4 @@
-import { apiFetch, logout } from '../api';
+import { apiFetch, logout, IS_BACKEND_CONNECTED } from '../api';
 import { isDummyMode } from '../../dummy';
 
 /**
@@ -41,7 +41,7 @@ export async function getPaymentHistory() {
 
     // Sinkronisasi dengan status terbaru dari Admin Finance (jika disetujui/ditolak di storage)
     try {
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && !IS_BACKEND_CONNECTED) {
         const rawNat = localStorage.getItem('sapakita_superadmin_canteen_history_v1');
         if (rawNat) {
           const natList = JSON.parse(rawNat);
@@ -117,6 +117,7 @@ export async function getPaymentHistory() {
 
     return [];
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[TagihanService] Gagal memuat riwayat pembayaran:', err);
     try {
       if (typeof window !== 'undefined') {
@@ -224,6 +225,7 @@ export async function submitTagihanPayment({ nominal, minutes = 1, bankTarget, p
     }
     return resultData;
   } catch (err) {
+    if (IS_BACKEND_CONNECTED) throw err;
     console.warn('[TagihanService] Gagal POST ke API, beralih ke penyimpanan lokal:', err?.message || err);
     // Fallback penyimpanan lokal
     try {

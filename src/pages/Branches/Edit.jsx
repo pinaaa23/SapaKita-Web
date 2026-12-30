@@ -209,7 +209,7 @@ const Edit = () => {
           : (err?.message || 'Data pondok tidak valid.');
         setErrorMsg(errorDetail);
       } else if (err?.status === 404 || err?.status === 405 || err?.isNetworkError || err?.status === 0) {
-        setErrorMsg('Fitur ini belum tersedia di sistem backend.');
+        setErrorMsg(err?.message || 'Fitur ini belum tersedia di sistem backend.');
       } else {
         setErrorMsg(err?.message || 'Gagal menyimpan perubahan data pondok.');
       }

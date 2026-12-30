@@ -44,7 +44,6 @@ const Topbar = ({ toggleMobileMenu }) => {
     if (pathname.startsWith('/branch/santri/') || pathname.startsWith('/branch/inmates/')) return { title: 'Detail Santri', subtitle: 'Informasi lengkap data santri, asrama, dan kontak wali' };
     if (pathname.startsWith('/branch/santri') || pathname.startsWith('/branch/inmates')) return { title: 'Data Santri', subtitle: uptName ? `Kelola data santri di ${uptName}` : 'Kelola data santri di pondok pesantren Anda' };
 
-    if (pathname.startsWith('/branch/cctv')) return { title: 'Pemantauan CCTV', subtitle: uptName ? `Monitoring siaran langsung CCTV bilik telepon santri dan area antrean di ${uptName}` : 'Monitoring siaran langsung CCTV bilik telepon santri dan arsip rekaman video' };
     if (pathname.startsWith('/branch/recordings')) return { title: 'Rekaman Panggilan', subtitle: 'Log aktivitas panggilan, audio player, dan transkrip AI Whisper santri' };
     if (pathname.startsWith('/branch/contacts')) return { title: 'Persetujuan Kontak Wali Santri', subtitle: 'Verifikasi nomor telepon orang tua/wali santri' };
     if (pathname.startsWith('/branch/users')) return { title: 'Kelola Pengguna Pondok', subtitle: 'Manajemen akun Supervisor Kesantrian dan Operator Kopontren' };
@@ -213,7 +212,6 @@ const Topbar = ({ toggleMobileMenu }) => {
   const searchDatabase = isBranchAdmin ? [
     { title: 'Data Santri', category: 'Halaman', link: '/branch/santri', desc: 'Kelola data santri, NIS, & asrama' },
     { title: 'Tambah Santri Baru', category: 'Aksi Cepat', link: '/branch/santri/create', desc: 'Daftarkan santri baru / import excel' },
-    { title: 'Pemantauan CCTV', category: 'Halaman', link: '/branch/cctv', desc: 'Siaran langsung CCTV bilik wartel santri' },
     ...(normRole === ROLES.KEPALA_UPT || normRole === ROLES.SUPERADMIN ? [
       { title: 'Rekaman Panggilan', category: 'Halaman', link: '/branch/recordings', desc: 'Pemutaran rekaman audio & transkrip AI Whisper santri' },
       { title: 'Kelola Pengguna', category: 'Halaman', link: '/branch/users', desc: 'Kelola akun Supervisor & Operator Kopontren' },
